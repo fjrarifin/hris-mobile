@@ -5,40 +5,39 @@
         <ion-refresher-content />
       </ion-refresher>
 
+      <header class="android-topbar">
+        <h1 class="android-topbar-title">Kehadiran</h1>
+        <button
+          v-if="activeFilter === 'custom'"
+          type="button"
+          class="topbar-reset-btn"
+          @click="resetFilters"
+        >
+          Reset
+        </button>
+      </header>
+
       <main class="page-shell">
-        <section class="hero-card">
-          <span class="hero-eyebrow">Absensi</span>
-          <h2>Kehadiran Saya</h2>
-          <p>
-            Lihat riwayat absensi Anda, termasuk status kehadiran, jadwal, dan waktu scan masuk-keluar.
-          </p>
+        <!-- Compact Period Filter Chips -->
+        <section class="filter-bar">
+          <div class="quick-filter-row" aria-label="Filter cepat absensi">
+            <button
+              v-for="option in quickFilterOptions"
+              :key="option.value"
+              type="button"
+              class="quick-filter-chip"
+              :class="{ 'quick-filter-chip--active': activeFilter === option.value }"
+              @click="selectQuickFilter(option.value)"
+            >
+              {{ option.label }}
+            </button>
+          </div>
+          <p class="period-caption">{{ filterLabel }}</p>
         </section>
 
-        <div class="quick-filter-row" aria-label="Filter cepat absensi">
-          <button
-            v-for="option in quickFilterOptions"
-            :key="option.value"
-            type="button"
-            class="quick-filter-chip"
-            :class="{ 'quick-filter-chip--active': activeFilter === option.value }"
-            @click="selectQuickFilter(option.value)"
-          >
-            {{ option.label }}
-          </button>
-        </div>
-
-        <section class="filter-card">
-          <div class="filter-header">
-            <div>
-              <span>Filter Tanggal</span>
-              <strong>{{ filterLabel }}</strong>
-            </div>
-            <ion-button fill="outline" size="small" class="reset-button" @click="resetFilters">
-              Reset
-            </ion-button>
-          </div>
-
-          <form class="filter-form" @submit.prevent="loadAttendance()">
+        <!-- Custom Date Range Panel (only shown when Kustom is active) -->
+        <form v-if="activeFilter === 'custom'" class="custom-filter-card" @submit.prevent="loadAttendance()">
+          <div class="custom-filter-grid">
             <label class="filter-field">
               <span>Tanggal Awal</span>
               <input v-model="filters.start_date" type="date" @input="markCustomFilter" />
@@ -47,74 +46,72 @@
               <span>Tanggal Akhir</span>
               <input v-model="filters.end_date" type="date" @input="markCustomFilter" />
             </label>
-            <ion-button type="submit" fill="outline" expand="block" class="apply-button" :disabled="loading">
-              {{ loading ? 'Memuat...' : 'Terapkan Filter' }}
-            </ion-button>
-          </form>
-        </section>
-
-        <section v-if="hasLoaded" class="summary-grid">
-          <article class="summary-card">
-            <span>Total Hari</span>
-            <strong>{{ attendance?.summary.attendance_days ?? 0 }}</strong>
-          </article>
-          <article class="summary-card">
-            <span>Lengkap</span>
-            <strong>{{ attendance?.summary.complete_days ?? 0 }}</strong>
-          </article>
-          <article class="summary-card">
-            <span>Belum Lengkap</span>
-            <strong>{{ attendance?.summary.incomplete_days ?? 0 }}</strong>
-          </article>
-        </section>
-
-        <section class="attendance-list">
-          <div v-if="!hasLoaded && !loading" class="empty-state">
-            Pilih tanggal awal dan tanggal akhir, lalu tekan <strong>Terapkan Filter</strong> untuk menampilkan absensi.
           </div>
-          <div v-else-if="loading" class="empty-state">Memuat absensi...</div>
+          <ion-button type="submit" expand="block" class="apply-button" :disabled="loading">
+            {{ loading ? 'Memuat...' : 'Tampilkan' }}
+          </ion-button>
+        </form>
 
-          <template v-else>
-            <article
-              v-for="day in records"
-              :key="day.date"
-              class="attendance-row"
-              :class="statusMeta(day).className"
-            >
-              <div class="row-top">
-                <div class="date-stack">
-                  <strong>{{ formatLongDate(day.date) }}</strong>
-                  <span>Jadwal : {{ scheduleText(day) }}</span>
-                </div>
+        <!-- Single Unified Summary Bar -->
+        <section v-if="hasLoaded" class="summary-bar">
+          <div class="summary-cell">
+            <strong>{{ attendance?.summary.attendance_days ?? 0 }}</strong>
+            <span>Total Hari</span>
+          </div>
+          <div class="summary-cell">
+            <strong class="text-success">{{ attendance?.summary.complete_days ?? 0 }}</strong>
+            <span>Lengkap</span>
+          </div>
+          <div class="summary-cell">
+            <strong class="text-warning">{{ attendance?.summary.incomplete_days ?? 0 }}</strong>
+            <span>Belum Lengkap</span>
+          </div>
+        </section>
 
-                <span class="status-pill" :class="statusMeta(day).className">
-                  {{ statusMeta(day).code }}
-                </span>
+        <!-- Attendance Log List -->
+        <section class="log-section">
+          <div v-if="!hasLoaded && !loading" class="empty-state">
+            Pilih rentang tanggal lalu tekan <strong>Tampilkan</strong>.
+          </div>
+          <div v-else-if="loading" class="empty-state">Memuat data kehadiran...</div>
+          <div v-else-if="!records.length" class="empty-state">
+            Tidak ada data kehadiran pada periode ini.
+          </div>
+
+          <div v-else class="log-list">
+            <article v-for="day in records" :key="day.date" class="log-item">
+              <div class="log-date">
+                <strong>{{ dayNumber(day.date) }}</strong>
+                <span>{{ dayMonthShort(day.date) }}</span>
               </div>
 
-              <div class="row-scans">
-                <div class="scan-col">
-                  <span>Masuk</span>
-                  <strong>{{ formatTime(day.scan_in) }}</strong>
+              <div class="log-body">
+                <div class="log-times">
+                  <span class="time-pair">
+                    <small>Masuk</small>
+                    <strong>{{ formatTime(day.scan_in) || '--:--' }}</strong>
+                  </span>
+                  <span class="time-sep" aria-hidden="true">·</span>
+                  <span class="time-pair">
+                    <small>Pulang</small>
+                    <strong>{{ formatTime(day.scan_out) || '--:--' }}</strong>
+                  </span>
                 </div>
-                <div class="scan-col">
-                  <span>Keluar</span>
-                  <strong>{{ formatTime(day.scan_out) }}</strong>
-                </div>
+
+                <p class="log-meta">
+                  {{ statusMeta(day).label }} · {{ scheduleText(day) }}
+                </p>
+
+                <p v-if="day.is_corrected" class="correction-note">
+                  Koreksi HRD: {{ day.correction_notes || 'Diperbaiki otomatis oleh HRD' }}
+                </p>
               </div>
 
-              <div class="row-footer">
-                <span class="status-label">{{ statusMeta(day).label }}</span>
-                <span v-if="day.is_corrected" class="status-label correction-note">
-                  <br>⚠️ {{ day.correction_notes || 'Diperbaiki otomatis oleh HRD' }}
-                </span>
-              </div>
+              <span class="status-badge" :class="statusMeta(day).className">
+                {{ statusMeta(day).code }}
+              </span>
             </article>
-
-            <div v-if="!records.length" class="empty-state">
-              Tidak ada data absensi pada rentang tanggal ini.
-            </div>
-          </template>
+          </div>
         </section>
       </main>
     </ion-content>
@@ -221,13 +218,15 @@ function formatDateLong(value: string) {
   }).format(new Date(value))
 }
 
-function formatLongDate(value: string) {
-  return new Intl.DateTimeFormat('id-ID', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  }).format(new Date(value))
+function dayNumber(value: string) {
+  return new Intl.DateTimeFormat('id-ID', { day: '2-digit' }).format(new Date(value))
+}
+
+function dayMonthShort(value: string) {
+  const date = new Date(value)
+  const weekday = new Intl.DateTimeFormat('id-ID', { weekday: 'short' }).format(date)
+  const month = new Intl.DateTimeFormat('id-ID', { month: 'short' }).format(date)
+  return `${weekday}, ${month}`
 }
 
 function scheduleText(day: StaffAttendanceRecord) {
@@ -358,89 +357,32 @@ onUnmounted(() => {
   --background: var(--hris-bg);
 }
 
-.page-shell {
-  min-height: 100%;
-  padding: max(18px, env(safe-area-inset-top)) 14px 84px;
-}
-
-.page-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  margin-bottom: 18px;
-}
-
-.page-header p {
-  margin: 0 0 3px;
+.topbar-reset-btn {
+  border: 0;
+  background: transparent;
+  padding: 8px 10px;
   color: var(--ion-color-primary);
   font-size: 13px;
-  font-weight: 800;
-  text-transform: uppercase;
+  font-weight: 600;
+  cursor: pointer;
 }
 
-.page-header h1 {
-  margin: 0;
-  color: var(--hris-text-light);
-  font-size: 27px;
-  font-weight: 800;
+.page-shell {
+  padding: 12px 16px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
-.page-header ion-icon {
-  width: 46px;
-  height: 46px;
-  padding: 10px;
-  border-radius: 12px;
-  background: var(--hris-soft-surface);
-  color: var(--ion-color-primary);
-}
-
-.hero-card,
-.info-card,
-.guide-header,
-.guide-content {
-  background: var(--hris-card-bg);
-  border: 1px solid var(--hris-border);
-  border-radius: 18px;
-}
-
-.hero-card {
-  padding: 14px;
-  margin-bottom: 12px;
-}
-
-.hero-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 8px;
-  border-radius: 999px;
-  background: var(--hris-soft-surface);
-  color: var(--ion-color-primary);
-  font-size: 10px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.8px;
-}
-
-.hero-card h2 {
-  margin: 9px 0 6px;
-  color: var(--hris-text-light);
-  font-size: 20px;
-  font-weight: 900;
-}
-
-.hero-card p,
-.info-card p {
-  margin: 0;
-  color: var(--hris-text-secondary);
-  font-size: 12px;
-  line-height: 1.5;
+.filter-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .quick-filter-row {
   display: flex;
-  gap: 10px;
-  margin: 0 0 14px;
+  gap: 8px;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -451,89 +393,46 @@ onUnmounted(() => {
 
 .quick-filter-chip {
   flex: 0 0 auto;
-  min-height: 30px;
-  padding: 0 15px;
-  border-radius: 999px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 8px;
   border: 1px solid var(--hris-border);
-  background: var(--hris-card-bg);
+  background: var(--hris-surface);
   color: var(--hris-text-secondary);
-  font-size: 12px;
-  font-weight: 800;
-  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .quick-filter-chip--active {
   border-color: var(--ion-color-primary);
-  background: #EFF6FF;
-  color: var(--ion-color-primary);
+  background: var(--hris-primary-soft);
+  color: var(--hris-primary-text);
 }
 
-:root[data-theme="dark"] .quick-filter-chip {
-  background: rgba(255, 255, 255, 0.12);
-  color: #E2E8F0;
-}
-
-:root[data-theme="dark"] .quick-filter-chip--active {
-  border-color: #60A5FA;
-  background: rgba(96, 165, 250, 0.18);
-  color: #93C5FD;
-}
-
-.filter-card,
-.summary-card,
-.attendance-row,
-.empty-state {
-  background: var(--hris-card-bg);
-  border: 1px solid var(--hris-border);
-  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
-}
-
-.filter-card {
-  padding: 16px;
-  border-radius: 16px;
-}
-
-.filter-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.filter-header span {
-  display: block;
-  color: var(--hris-text-secondary);
-  font-size: 10px;
-  font-weight: 800;
-  text-transform: uppercase;
-}
-
-.filter-header strong {
-  display: block;
-  margin-top: 4px;
-  color: var(--hris-text-dark);
+.period-caption {
+  margin: 0 0 0 2px;
   font-size: 12px;
+  font-weight: 500;
+  color: var(--hris-text-muted);
 }
 
-.reset-button {
-  min-width: 72px;
-  height: 36px;
-  --border-radius: 8px;
-  --border-color: var(--hris-input-border);
-  --border-style: solid;
-  --border-width: 1px;
-  --color: var(--hris-text-dark);
-  --padding-start: 14px;
-  --padding-end: 14px;
-  margin: 0;
-  font-weight: 800;
+/* Custom Date Picker Panel */
+.custom-filter-card {
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--hris-border);
+  background: var(--hris-surface);
+  box-shadow: var(--hris-shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
-.filter-form {
+.custom-filter-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px 10px;
-  margin-top: 16px;
+  gap: 10px;
 }
 
 .filter-field {
@@ -543,221 +442,235 @@ onUnmounted(() => {
 
 .filter-field span {
   color: var(--hris-text-secondary);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .filter-field input {
   width: 100%;
-  min-height: 38px;
-  padding: 9px 10px;
-  border-radius: 10px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 8px;
   border: 1px solid var(--hris-input-border);
   background: var(--hris-input-bg);
-  color: var(--hris-text-dark);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.apply-button {
-  grid-column: 1 / -1;
-  height: 40px;
-  --border-radius: 10px;
-  --background: transparent;
-  --background-activated: var(--hris-soft-surface);
-  --box-shadow: none;
-  --border-color: var(--hris-input-border);
-  --border-style: solid;
-  --border-width: 1px;
-  --color: var(--hris-text-dark);
-  font-size: 12px;
-  font-weight: 900;
-}
-
-.summary-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.summary-card {
-  padding: 10px 9px;
-  border-radius: 13px;
-}
-
-.summary-card span {
-  display: block;
-  color: var(--hris-text-secondary);
-  font-size: 9px;
-  font-weight: 700;
-  text-transform: uppercase;
-}
-
-.summary-card strong {
-  display: block;
-  margin-top: 5px;
-  color: var(--hris-text-dark);
-  font-size: 17px;
-  font-weight: 800;
-}
-
-.attendance-list {
-  display: grid;
-  gap: 9px;
-  margin-top: 12px;
-}
-
-.empty-state {
-  padding: 18px 13px;
-  border-radius: 12px;
-  color: var(--hris-text-secondary);
-  text-align: center;
-  font-size: 12px;
-}
-
-.attendance-row {
-  display: grid;
-  gap: 9px;
-  padding: 12px;
-  border-radius: var(--hris-radius-lg);
-}
-
-.row-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.date-stack strong {
-  display: block;
   color: var(--hris-text-dark);
   font-size: 13px;
 }
 
-.date-stack span {
-  display: block;
-  margin-top: 4px;
-  color: var(--hris-text-secondary);
-  font-size: 11px;
-  font-weight: 700;
+.apply-button {
+  margin: 0;
+  min-height: 44px;
+  --border-radius: 8px;
+  --background: var(--hris-primary-button-bg);
+  --background-activated: var(--hris-primary-button-bg-active);
+  --box-shadow: none;
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: none;
 }
 
-.row-scans {
+/* Single Unified Summary Strip */
+.summary-bar {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.scan-col {
-  background: var(--hris-soft-surface);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: var(--hris-surface);
   border: 1px solid var(--hris-border);
-  border-radius: 11px;
-  padding: 8px 10px;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--hris-shadow-sm);
 }
 
-.scan-col span {
+.summary-cell {
+  padding: 12px 8px;
+  text-align: center;
+}
+
+.summary-cell + .summary-cell {
+  border-left: 1px solid var(--hris-border);
+}
+
+.summary-cell strong {
   display: block;
-  color: var(--hris-text-secondary);
-  font-size: 10px;
+  font-size: 18px;
   font-weight: 700;
-  text-transform: uppercase;
-}
-
-.scan-col strong {
-  display: block;
-  margin-top: 4px;
   color: var(--hris-text-dark);
-  font-size: 15px;
-  font-weight: 800;
+  line-height: 1.15;
 }
 
-.row-footer {
-  display: flex;
-  justify-content: flex-start;
-}
-
-.status-pill {
-  min-width: 42px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 5px 9px;
-  border-radius: 999px;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.4px;
-}
-
-.status-label {
+.summary-cell span {
+  display: block;
+  margin-top: 3px;
   font-size: 11px;
+  font-weight: 500;
+  color: var(--hris-text-muted);
+}
+
+.text-success {
+  color: var(--hris-status-success-text) !important;
+}
+
+.text-warning {
+  color: var(--hris-status-warning-text) !important;
+}
+
+/* Grouped Attendance Log List */
+.log-list {
+  display: flex;
+  flex-direction: column;
+  background: var(--hris-surface);
+  border: 1px solid var(--hris-border);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--hris-shadow-sm);
+}
+
+.log-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+}
+
+.log-item + .log-item {
+  border-top: 1px solid var(--hris-border);
+}
+
+.log-date {
+  width: 48px;
+  flex-shrink: 0;
+  text-align: center;
+  padding-right: 10px;
+  border-right: 1px solid var(--hris-border);
+}
+
+.log-date strong {
+  display: block;
+  font-size: 17px;
   font-weight: 700;
+  color: var(--hris-text-dark);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.log-date span {
+  display: block;
+  margin-top: 2px;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--hris-text-muted);
+  white-space: nowrap;
+}
+
+.log-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.log-times {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.time-pair {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.time-pair small {
+  font-size: 11px;
+  color: var(--hris-text-muted);
+}
+
+.time-pair strong {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--hris-text-dark);
+  font-variant-numeric: tabular-nums;
+}
+
+.time-sep {
+  color: var(--hris-text-muted);
+}
+
+.log-meta {
+  margin: 0;
+  font-size: 12px;
   color: var(--hris-text-secondary);
-}
-
-.status-success {
-  background: rgba(34, 197, 94, 0.16);
-  color: #16A34A;
-  border: 1px solid rgba(34, 197, 94, 0.24);
-}
-
-.status-warning {
-  background: rgba(251, 191, 36, 0.18);
-  color: #B45309;
-  border: 1px solid rgba(251, 191, 36, 0.28);
-}
-
-.status-danger {
-  background: rgba(239, 68, 68, 0.14);
-  color: #DC2626;
-  border: 1px solid rgba(239, 68, 68, 0.22);
-}
-
-.status-muted {
-  background: rgba(100, 116, 139, 0.14);
-  color: #64748B;
-  border: 1px solid rgba(100, 116, 139, 0.22);
-}
-
-.status-holiday {
-  background: rgba(167, 139, 250, 0.14);
-  color: #7C3AED;
-  border: 1px solid rgba(167, 139, 250, 0.22);
-}
-
-.status-leave {
-  background: rgba(251, 191, 36, 0.14);
-  color: #B45309;
-  border: 1px solid rgba(251, 191, 36, 0.22);
-}
-
-.status-permit {
-  background: rgba(96, 165, 250, 0.14);
-  color: #2563EB;
-  border: 1px solid rgba(96, 165, 250, 0.22);
-}
-
-.status-sick {
-  background: rgba(20, 184, 166, 0.14);
-  color: #0F766E;
-  border: 1px solid rgba(20, 184, 166, 0.22);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .correction-note {
-  color: #B45309;
-  font-weight: 600;
-  line-height: 1.4;
-  margin-top: 4px;
+  margin: 2px 0 0;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--hris-status-warning-text);
+  line-height: 1.35;
 }
 
-@media (max-width: 420px) {
-  .attendance-row {
-    gap: 10px;
-  }
+.status-badge {
+  flex-shrink: 0;
+  min-width: 34px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+}
 
-  .row-scans {
-    gap: 8px;
-  }
+.status-success {
+  background: var(--hris-status-success-bg);
+  color: var(--hris-status-success-text);
+}
+
+.status-warning,
+.status-leave {
+  background: var(--hris-status-warning-bg);
+  color: var(--hris-status-warning-text);
+}
+
+.status-danger {
+  background: var(--hris-status-danger-bg);
+  color: var(--hris-status-danger-text);
+}
+
+.status-muted {
+  background: var(--hris-status-neutral-bg);
+  color: var(--hris-status-neutral-text);
+}
+
+.status-holiday {
+  background: rgba(139, 92, 246, 0.14);
+  color: #6D28D9;
+}
+:root[data-theme="dark"] .status-holiday { color: #C4B5FD; }
+
+.status-permit {
+  background: var(--hris-primary-soft);
+  color: var(--hris-primary-text);
+}
+
+.status-sick {
+  background: rgba(13, 148, 136, 0.14);
+  color: #0F766E;
+}
+:root[data-theme="dark"] .status-sick { color: #5EEAD4; }
+
+.empty-state {
+  padding: 28px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--hris-border);
+  background: var(--hris-surface);
+  color: var(--hris-text-muted);
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.45;
 }
 </style>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="ESS - Employee Self Service Logo">
+  <rect width="512" height="512" rx="96" fill="#0b162c" />
+
+  <!-- Side Employees -->
+  <circle cx="146" cy="178" r="32" fill="#ffffff" />
+  <path d="M94 288 C94 236 198 236 198 288 L198 296 L94 296 Z" fill="#ffffff" />
+
+  <circle cx="366" cy="178" r="32" fill="#ffffff" />
+  <path d="M314 288 C314 236 418 236 418 288 L418 296 L314 296 Z" fill="#ffffff" />
+
+  <!-- Layered Separation Cutout -->
+  <circle cx="256" cy="142" r="50" fill="#0b162c" />
+  <path d="M170 298 C170 212 342 212 342 298 Z" fill="#0b162c" />
+
+  <!-- Center Primary Employee -->
+  <circle cx="256" cy="142" r="40" fill="#60a5fa" />
+  <path d="M182 296 C182 224 330 224 330 296 Z" fill="#3b82f6" />
+
+  <!-- ESS Badge -->
+  <rect x="108" y="314" width="296" height="104" rx="28" fill="#ffffff" />
+  <text
+    x="256"
+    y="389"
+    text-anchor="middle"
+    font-family="'Segoe UI', Arial, sans-serif"
+    font-weight="900"
+    font-size="70"
+    letter-spacing="7"
+    fill="#0b162c"
+  >ESS</text>
+</svg>

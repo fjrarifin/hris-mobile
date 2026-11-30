@@ -245,6 +245,50 @@ export interface StaffScheduleRecord {
   is_workday: boolean | null
 }
 
+export interface StaffOvertimeHistoryPeriod {
+  key: string
+  start_date: string
+  end_date: string
+  label: string
+}
+
+export interface StaffOvertimeHistoryItem {
+  id: number
+  date: string | null
+  period_label: string
+  start_time: string
+  end_time: string
+  duration_minutes: number
+  duration_label: string
+  reason: string
+  status: string
+  status_group: string
+  reject_reason: string | null
+  requested_by: string
+  manager_approved_at: string | null
+  hr_approved_at: string | null
+  created_at: string | null
+}
+
+export interface StaffOvertimeHistoryResponse {
+  employee: {
+    nik: string
+    name: string
+    position: string | null
+    department: string | null
+  }
+  available_periods: StaffOvertimeHistoryPeriod[]
+  summary: {
+    total_requests: number
+    approved_count: number
+    approved_hours: number
+    approved_duration_label: string
+    pending_count: number
+    rejected_count: number
+  }
+  items: StaffOvertimeHistoryItem[]
+}
+
 const TTL = {
   dashboard: 2 * 60 * 1000,
   attendance: 5 * 60 * 1000,
@@ -348,6 +392,21 @@ export function getStaffContractPdfPreview(contractId: number) {
   })
 }
 
+export function getStaffOvertimeHistory(
+  params: { period_start?: string; period_end?: string; status?: string; search?: string } = {},
+) {
+  const query = new URLSearchParams()
+  if (params.period_start) query.set('period_start', params.period_start)
+  if (params.period_end) query.set('period_end', params.period_end)
+  if (params.status) query.set('status', params.status)
+  if (params.search) query.set('search', params.search)
+  const suffix = query.toString() ? `?${query.toString()}` : ''
+
+  return apiRequest<StaffOvertimeHistoryResponse>(`/staff/overtime-history${suffix}`, {
+    token: authState.token,
+  })
+}
+
 export function searchStaffEmployees(query: string) {
   const params = new URLSearchParams({ q: query })
 
@@ -368,6 +427,104 @@ export function requestStaffProfilePhoneOtp(noHp: string) {
     method: 'POST',
     token: authState.token,
     body: { no_hp: noHp },
+  })
+}
+
+export interface StaffGateQrUsageLog {
+  id: number
+  user_id?: number | null
+  nik?: string | null
+  employee_name?: string | null
+  reason: string
+  used_at?: string | null
+  created_at?: string | null
+}
+
+export interface StaffGateQrUsageResponse {
+  data: StaffGateQrUsageLog[]
+  current_page: number
+  last_page: number
+  total: number
+  per_page: number
+}
+
+export interface StaffTeamAttendanceEmployee {
+  nik: string
+  name: string
+  position?: string | null
+  department?: string | null
+}
+
+export interface StaffTeamAttendanceRecord {
+  date: string
+  nik: string
+  name: string
+  position?: string | null
+  department?: string | null
+  relationship?: string | null
+  scan_in: string | null
+  scan_out: string | null
+  duration: string
+  status_code: string
+  status_label: string
+  is_late: boolean
+  needs_attention: boolean
+  has_incomplete_scan: boolean
+}
+
+export interface StaffTeamAttendanceResponse {
+  supervisor?: {
+    nik: string
+    name: string
+    position: string
+  }
+  employees: StaffTeamAttendanceEmployee[]
+  summary: {
+    total_employees: number
+    total_days_tracked: number
+    present_count: number
+    late_count: number
+    leave_permission_count: number
+    alpha_count: number
+  }
+  records: StaffTeamAttendanceRecord[]
+  pagination: {
+    current_page: number
+    per_page: number
+    total: number
+    last_page: number
+  }
+}
+
+export function getStaffTeamAttendances(params: {
+  start_date?: string
+  end_date?: string
+  employee_nik?: string
+  status_filter?: string
+  q?: string
+  page?: number
+  per_page?: number
+} = {}) {
+  const query = new URLSearchParams()
+  if (params.start_date) query.set('start_date', params.start_date)
+  if (params.end_date) query.set('end_date', params.end_date)
+  if (params.employee_nik) query.set('employee_nik', params.employee_nik)
+  if (params.status_filter && params.status_filter !== 'all') query.set('status_filter', params.status_filter)
+  if (params.q) query.set('q', params.q)
+  if (params.page) query.set('page', String(params.page))
+  if (params.per_page) query.set('per_page', String(params.per_page))
+  const suffix = query.toString() ? `?${query.toString()}` : ''
+
+  return apiRequest<StaffTeamAttendanceResponse>(`/staff/team-attendances${suffix}`, {
+    method: 'GET',
+    token: authState.token,
+  })
+}
+
+export function getStaffGateQrUsages(page = 1, perPage = 15) {
+  return apiRequest<StaffGateQrUsageResponse>(`/staff/profile/gate-qr-usage?page=${page}&per_page=${perPage}`, {
+    method: 'GET',
+    token: authState.token,
   })
 }
 

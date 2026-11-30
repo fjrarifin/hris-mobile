@@ -1,175 +1,284 @@
 <template>
-    <ion-page>
+  <ion-page>
     <ion-content fullscreen class="profile-page">
       <ion-refresher slot="fixed" @ionRefresh="refreshProfile">
         <ion-refresher-content />
       </ion-refresher>
+
+      <header class="android-topbar">
+        <button
+          v-if="!canEditProfile"
+          type="button"
+          class="android-topbar-back"
+          aria-label="Kembali"
+          @click="router.back()"
+        >
+          <ion-icon :icon="arrowBackOutline" />
+        </button>
+        <h1 class="android-topbar-title">{{ canEditProfile ? 'Profil' : 'Detail Karyawan' }}</h1>
+        <button
+          v-if="canEditProfile"
+          type="button"
+          class="topbar-action-btn"
+          aria-label="Tampilkan QR akses gate"
+          @click="openQrReasonModal"
+        >
+          <ion-icon :icon="qrCodeOutline" />
+        </button>
+      </header>
+
       <main class="profile-shell">
         <p v-if="errorMessage" class="error-banner">{{ errorMessage }}</p>
 
+        <input
+          ref="photoInput"
+          class="hidden-input"
+          type="file"
+          accept="image/png,image/jpeg"
+          @change="choosePhoto"
+        />
+
         <!-- Skeleton -->
         <div v-if="loading" class="skeleton-wrap">
-          <div class="skeleton-hero"></div>
-          <div class="skeleton-metrics">
-            <div class="skeleton-metric"></div>
-            <div class="skeleton-metric"></div>
-            <div class="skeleton-metric"></div>
-          </div>
-          <div class="skeleton-row" v-for="n in 5" :key="n"></div>
+          <div class="skeleton-identity"></div>
+          <div class="skeleton-row" v-for="n in 4" :key="n"></div>
         </div>
 
-        <template v-if="!loading">
-          <!-- Hero -->
-          <section class="profile-hero">
-            <div class="hero-actions">
+        <template v-else>
+          <!-- Compact Horizontal Identity Card -->
+          <section class="identity-card">
+            <div class="avatar-wrap">
+              <ion-avatar class="profile-avatar">
+                <SecureImage v-if="photoUrl" :src="photoUrl" alt="Foto profil" />
+                <span v-else>{{ initials }}</span>
+              </ion-avatar>
               <button
+                v-if="canEditProfile && !photoLocked"
                 type="button"
-                class="theme-toggle theme-toggle--hero"
-                :aria-label="themeToggleLabel"
-                @click="toggleThemeMode"
+                class="avatar-edit-btn"
+                aria-label="Ganti foto profil"
+                :disabled="uploadingPhoto"
+                @click="openPhotoPicker"
               >
-                <ion-icon :icon="themeIcon" />
+                <ion-icon :icon="cameraOutline" />
               </button>
-              <button
-                type="button"
-                class="theme-toggle theme-toggle--hero profile-qr-button"
-                aria-label="Tampilkan QR karyawan"
-                v-if="canEditProfile"
-                @click="openQrReasonModal"
-              >
-                <ion-icon :icon="qrCodeOutline" />
-              </button>
-              <div v-if="canEditProfile" class="settings-wrap">
-                <button
-                  v-if="settingsOpen"
-                  type="button"
-                  class="settings-backdrop"
-                  aria-label="Tutup menu konfigurasi profil"
-                  @click="closeSettingsMenu"
-                ></button>
-                <button
-                  type="button"
-                  class="theme-toggle theme-toggle--hero"
-                  aria-label="Buka konfigurasi profil"
-                  @click.stop="toggleSettingsMenu"
-                >
-                  <ion-icon :icon="settingsOutline" />
-                </button>
-                <div v-if="settingsOpen" class="settings-menu" @click.stop>
-                  <button type="button" @click="openChangePassword">
-                    <ion-icon :icon="keyOutline" />
-                    Ubah Password
-                  </button>
-                  <button type="button" :disabled="photoLocked || uploadingPhoto" @click="openPhotoPicker">
-                    <ion-icon :icon="cameraOutline" />
-                    Ganti Foto Profil
-                  </button>
-                  <button type="button" :disabled="emailLocked || savingContact" @click="openContactModal('email')">
-                    <ion-icon :icon="mailOutline" />
-                    Ubah Email
-                  </button>
-                  <button type="button" :disabled="phoneLocked || savingContact" @click="openContactModal('phone')">
-                    <ion-icon :icon="callOutline" />
-                    Ganti Nomor Telepon
-                  </button>
-                  <!-- <button type="button" :disabled="testingPush" @click="testPushNotification">
-                    <ion-icon :icon="notificationsOutline" />
-                    Test Push Notification
-                  </button> -->
-                  <button type="button" class="settings-logout" @click="logout">
-                    <ion-icon :icon="logOutOutline" />
-                    Logout
-                  </button>
-                </div>
+            </div>
+
+            <div class="identity-copy">
+              <h2>{{ profileName }}</h2>
+              <p class="identity-role">{{ positionLabel }} · {{ departmentLabel }}</p>
+              <div class="identity-meta">
+                <span>{{ employee?.nik || username }}</span>
+                <span>·</span>
+                <span>{{ employee?.unit || '-' }}</span>
               </div>
             </div>
-            <input
-              ref="photoInput"
-              class="hidden-input"
-              type="file"
-              accept="image/png,image/jpeg"
-              @change="choosePhoto"
-            />
-            <!-- <p class="profile-eyebrow">Profil Karyawan</p> -->
-            <ion-avatar class="profile-avatar">
-              <SecureImage v-if="photoUrl" :src="photoUrl" alt="Foto profil" />
-              <span v-else>{{ initials }}</span>
-            </ion-avatar>
-            <h1>{{ profileName }}</h1>
-            <p class="profile-subtitle">{{ positionLabel }} · {{ departmentLabel }}</p>
-            <span class="profile-username">
-              <ion-icon :icon="idCardOutline" aria-hidden="true" />
-              {{ employee?.nik || username }}
-            </span>
           </section>
 
-          <!-- Metrics -->
-          <section class="profile-metrics">
-            <article class="metric-card">
-              <ion-icon :icon="calendarOutline" aria-hidden="true" />
-              <strong>{{ joinDateLabel }}</strong>
-              <span>Bergabung</span>
-            </article>
-            <article class="metric-card">
-              <ion-icon :icon="layersOutline" aria-hidden="true" />
-              <strong>{{ employee?.unit || '-' }}</strong>
-              <span>Unit</span>
-            </article>
-            <article class="metric-card">
-              <ion-icon :icon="businessOutline" aria-hidden="true" />
-              <strong>{{ departmentLabel }}</strong>
-              <span>Dept</span>
-            </article>
-          </section>
+          <!-- Own Profile: Compact Android Menu Sections (No Endless Scroll) -->
+          <template v-if="canEditProfile">
+            <section class="menu-section">
+              <h3 class="menu-section-title">Informasi Karyawan</h3>
+              <div class="menu-group">
+                <button type="button" class="menu-row" @click="openInfoSheet('work')">
+                  <span class="menu-icon">
+                    <ion-icon :icon="briefcaseOutline" />
+                  </span>
+                  <span class="menu-copy">
+                    <strong>Informasi Kerja</strong>
+                    <small>Bergabung {{ joinDateLabel }} · {{ departmentLabel }}</small>
+                  </span>
+                  <ion-icon :icon="chevronForwardOutline" class="menu-chevron" />
+                </button>
 
-          <!-- Data Karyawan -->
-          <section class="profile-section">
-            <h2>Informasi Kerja</h2>
-            <div class="info-group">
-              <article v-for="item in workFields" :key="item.label" class="info-row">
-                <div class="info-icon">
-                  <ion-icon :icon="item.icon" aria-hidden="true" />
-                </div>
-                <div class="info-copy">
-                  <span>{{ item.label }}</span>
-                  <strong>{{ shown(item.value, item.label) }}</strong>
-                </div>
-              </article>
-            </div>
-          </section>
+                <button type="button" class="menu-row" @click="openInfoSheet('personal')">
+                  <span class="menu-icon">
+                    <ion-icon :icon="personOutline" />
+                  </span>
+                  <span class="menu-copy">
+                    <strong>Kontak & Pribadi</strong>
+                    <small>Email, nomor HP, alamat, dan identitas</small>
+                  </span>
+                  <ion-icon :icon="chevronForwardOutline" class="menu-chevron" />
+                </button>
 
-          <!-- Kontak & Pribadi -->
-          <section v-if="canEditProfile" class="profile-section">
-            <h2>Kontak & Pribadi</h2>
-            <div class="info-group">
-              <article v-for="item in personalFields" :key="item.label" class="info-row">
-                <div class="info-icon">
-                  <ion-icon :icon="item.icon" aria-hidden="true" />
-                </div>
-                <div class="info-copy">
-                  <span>{{ item.label }}</span>
-                  <strong>{{ shown(item.value, item.label) }}</strong>
-                </div>
-              </article>
-            </div>
-          </section>
+                <button type="button" class="menu-row" @click="openInfoSheet('payroll')">
+                  <span class="menu-icon">
+                    <ion-icon :icon="walletOutline" />
+                  </span>
+                  <span class="menu-copy">
+                    <strong>Keluarga & Payroll</strong>
+                    <small>Status keluarga, rekening, dan BPJS</small>
+                  </span>
+                  <ion-icon :icon="chevronForwardOutline" class="menu-chevron" />
+                </button>
 
-          <!-- Keluarga & Payroll -->
-          <section v-if="canEditProfile" class="profile-section">
-            <h2>Keluarga & Payroll</h2>
-            <div class="info-group">
-              <article v-for="item in familyAndPayrollFields" :key="item.label" class="info-row">
-                <div class="info-icon">
-                  <ion-icon :icon="item.icon" aria-hidden="true" />
-                </div>
-                <div class="info-copy">
-                  <span>{{ item.label }}</span>
-                  <strong>{{ shown(item.value, item.label) }}</strong>
-                </div>
-              </article>
+                <button type="button" class="menu-row" @click="openQrHistorySheet">
+                  <span class="menu-icon">
+                    <ion-icon :icon="qrCodeOutline" />
+                  </span>
+                  <span class="menu-copy">
+                    <strong>Riwayat QR</strong>
+                    <small>Log penggunaan QR akses gate</small>
+                  </span>
+                  <ion-icon :icon="chevronForwardOutline" class="menu-chevron" />
+                </button>
+              </div>
+            </section>
+
+            <section class="menu-section">
+              <h3 class="menu-section-title">Pengaturan Akun</h3>
+              <div class="menu-group">
+                <button type="button" class="menu-row" @click="openChangePassword">
+                  <span class="menu-icon">
+                    <ion-icon :icon="keyOutline" />
+                  </span>
+                  <span class="menu-copy">
+                    <strong>Ubah Password</strong>
+                    <small>Perbarui keamanan akun Anda</small>
+                  </span>
+                  <ion-icon :icon="chevronForwardOutline" class="menu-chevron" />
+                </button>
+
+                <button
+                  type="button"
+                  class="menu-row"
+                  :disabled="emailLocked || savingContact"
+                  @click="openContactModal('email')"
+                >
+                  <span class="menu-icon">
+                    <ion-icon :icon="mailOutline" />
+                  </span>
+                  <span class="menu-copy">
+                    <strong>Ubah Email</strong>
+                    <small>{{ emailLocked ? 'Email sudah pernah diubah' : 'Perbarui alamat email akun' }}</small>
+                  </span>
+                  <ion-icon :icon="chevronForwardOutline" class="menu-chevron" />
+                </button>
+
+                <button
+                  type="button"
+                  class="menu-row"
+                  :disabled="phoneLocked || savingContact"
+                  @click="openContactModal('phone')"
+                >
+                  <span class="menu-icon">
+                    <ion-icon :icon="callOutline" />
+                  </span>
+                  <span class="menu-copy">
+                    <strong>Ganti Nomor Telepon</strong>
+                    <small>{{ phoneLocked ? 'Nomor sudah pernah diubah' : 'Verifikasi via OTP WhatsApp' }}</small>
+                  </span>
+                  <ion-icon :icon="chevronForwardOutline" class="menu-chevron" />
+                </button>
+
+                <button
+                  v-if="showWebPushRow"
+                  type="button"
+                  class="menu-row"
+                  :disabled="enablingWebPush"
+                  @click="handleEnableWebPush"
+                >
+                  <span class="menu-icon">
+                    <ion-icon :icon="notificationsOutline" />
+                  </span>
+                  <span class="menu-copy">
+                    <strong>Notifikasi Push (iPhone / Web)</strong>
+                    <small>{{ webPushSubtitle }}</small>
+                  </span>
+                  <span class="theme-chip">{{ webPushStatus === 'granted' ? 'Aktif' : enablingWebPush ? '...' : 'Aktifkan' }}</span>
+                </button>
+
+                <button type="button" class="menu-row" @click="toggleThemeMode">
+                  <span class="menu-icon">
+                    <ion-icon :icon="themeIcon" />
+                  </span>
+                  <span class="menu-copy">
+                    <strong>Tampilan Aplikasi</strong>
+                    <small>{{ themeMode === 'dark' ? 'Mode Gelap aktif' : 'Mode Terang aktif' }}</small>
+                  </span>
+                  <span class="theme-chip">{{ themeMode === 'dark' ? 'Gelap' : 'Terang' }}</span>
+                </button>
+              </div>
+            </section>
+
+            <section class="logout-section">
+              <button type="button" class="logout-btn" @click="logout">
+                <ion-icon :icon="logOutOutline" />
+                <span>Keluar dari Akun</span>
+              </button>
+            </section>
+          </template>
+
+          <!-- Viewing Another Employee Profile (?nik=...) -->
+          <section v-else class="menu-section">
+            <h3 class="menu-section-title">Informasi Kerja</h3>
+            <div class="detail-list">
+              <div v-for="item in workFields" :key="item.label" class="detail-item">
+                <span>{{ item.label }}</span>
+                <strong>{{ shown(item.value, item.label) }}</strong>
+              </div>
             </div>
           </section>
         </template>
+
+        <!-- Detail Info Sheet Modal -->
+        <ion-modal :is-open="infoSheetOpen" class="info-sheet-modal" @didDismiss="closeInfoSheet">
+          <div class="info-sheet-shell">
+            <header class="android-topbar">
+              <button type="button" class="android-topbar-back" aria-label="Tutup" @click="closeInfoSheet">
+                <ion-icon :icon="arrowBackOutline" />
+              </button>
+              <h1 class="android-topbar-title">{{ infoSheetTitle }}</h1>
+            </header>
+            <div class="info-sheet-body">
+              <div class="detail-list">
+                <div v-for="item in activeInfoFields" :key="item.label" class="detail-item">
+                  <span>{{ item.label }}</span>
+                  <strong>{{ shown(item.value, item.label) }}</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </ion-modal>
+
+        <!-- Riwayat QR Sheet Modal -->
+        <ion-modal :is-open="qrHistoryOpen" class="info-sheet-modal" @didDismiss="closeQrHistorySheet">
+          <div class="info-sheet-shell">
+            <header class="android-topbar">
+              <button type="button" class="android-topbar-back" aria-label="Tutup" @click="closeQrHistorySheet">
+                <ion-icon :icon="arrowBackOutline" />
+              </button>
+              <h1 class="android-topbar-title">Riwayat QR</h1>
+            </header>
+            <div class="info-sheet-body">
+              <p v-if="qrHistoryError" class="error-banner">{{ qrHistoryError }}</p>
+              <div v-if="qrHistoryLoading && !qrHistoryLogs.length" class="qr-history-state">
+                Memuat riwayat QR...
+              </div>
+              <div v-else-if="!qrHistoryLogs.length" class="qr-history-state">
+                Belum ada riwayat penggunaan QR akses gate.
+              </div>
+              <template v-else>
+                <div class="detail-list">
+                  <div v-for="log in qrHistoryLogs" :key="log.id" class="detail-item">
+                    <span>{{ formatQrTimestamp(log.used_at || log.created_at) }}</span>
+                    <strong>{{ log.reason }}</strong>
+                  </div>
+                </div>
+                <button
+                  v-if="qrHistoryPage < qrHistoryLastPage"
+                  type="button"
+                  class="load-more-btn"
+                  :disabled="qrHistoryLoading"
+                  @click="loadQrHistory(qrHistoryPage + 1)"
+                >
+                  {{ qrHistoryLoading ? 'Memuat...' : 'Muat Lebih Banyak' }}
+                </button>
+              </template>
+            </div>
+          </div>
+        </ion-modal>
 
         <ion-modal :is-open="photoModalOpen" class="profile-modal" @didDismiss="closePhotoModal">
           <section class="profile-modal-card">
@@ -281,14 +390,16 @@
 </template>
 
 <script setup lang="ts">
-import { IonAvatar, IonButton, IonContent, IonIcon, IonModal, IonPage, IonRefresher, IonRefresherContent } from '@ionic/vue'
+import { IonAvatar, IonButton, IonContent, IonIcon, IonModal, IonPage, IonRefresher, IonRefresherContent, onIonViewWillEnter } from '@ionic/vue'
 import type { RefresherCustomEvent } from '@ionic/vue'
 import {
+  arrowBackOutline,
   briefcaseOutline,
   businessOutline,
   calendarOutline,
   cameraOutline,
   callOutline,
+  chevronForwardOutline,
   fileTrayFullOutline,
   gitNetworkOutline,
   homeOutline,
@@ -317,17 +428,24 @@ import { apiErrorMessage } from '@/services/api'
 import { authState, logoutEmployee, updateEmployeePhoto } from '@/services/auth'
 import {
   getStaffEmployeeProfile,
+  getStaffGateQrUsages,
   getStaffProfile,
   logStaffGateQrReason,
   requestStaffProfilePhoneOtp,
   updateStaffProfileContact,
   updateStaffProfilePhoto,
+  type StaffGateQrUsageLog,
   type StaffProfile,
 } from '@/services/staff'
 import { themeMode, toggleTheme } from '@/services/theme'
 import { formatDate } from '@/utils/formatters'
 import { setSecureScreen } from '@/services/secureScreen'
-import { sendTestPushNotification } from '@/services/pushNotifications'
+import { Capacitor } from '@capacitor/core'
+import {
+  enableWebPushNotifications,
+  getWebPushStatus,
+  sendTestPushNotification,
+} from '@/services/pushNotifications'
 import { showAppAlert } from '@/services/alerts'
 
 type ProfileField = {
@@ -358,6 +476,103 @@ const contactHasError = ref(false)
 const qrReasonModalOpen = ref(false)
 const qrReason = ref('')
 const qrReasonSaving = ref(false)
+
+const showWebPushRow = computed(() => !Capacitor.isNativePlatform())
+const webPushStatus = ref(getWebPushStatus())
+const enablingWebPush = ref(false)
+const webPushSubtitle = computed(() => {
+  if (webPushStatus.value === 'granted') return 'Notifikasi aktif di perangkat ini'
+  if (webPushStatus.value === 'denied') return 'Diblokir di pengaturan browser/iPhone'
+  if (webPushStatus.value === 'unconfigured') return 'Menunggu konfigurasi Firebase Web'
+  if (webPushStatus.value === 'unsupported') return 'Pasang lewat Add to Home Screen di iPhone'
+  return 'Ketuk untuk menerima notifikasi HRIS'
+})
+
+async function handleEnableWebPush() {
+  if (enablingWebPush.value) return
+  enablingWebPush.value = true
+  try {
+    const result = await enableWebPushNotifications()
+    webPushStatus.value = getWebPushStatus()
+    await showAppAlert({
+      header: result.ok ? 'Notifikasi Aktif' : 'Notifikasi Belum Aktif',
+      message: result.message,
+      type: result.ok ? 'success' : 'warning',
+    })
+  } finally {
+    enablingWebPush.value = false
+  }
+}
+
+type InfoSheetSection = 'work' | 'personal' | 'payroll'
+const infoSheetOpen = ref(false)
+const activeInfoSection = ref<InfoSheetSection>('work')
+
+const infoSheetTitle = computed(() => {
+  if (activeInfoSection.value === 'personal') return 'Kontak & Pribadi'
+  if (activeInfoSection.value === 'payroll') return 'Keluarga & Payroll'
+  return 'Informasi Kerja'
+})
+
+const activeInfoFields = computed(() => {
+  if (activeInfoSection.value === 'personal') return personalFields.value
+  if (activeInfoSection.value === 'payroll') return familyAndPayrollFields.value
+  return workFields.value
+})
+
+function openInfoSheet(section: InfoSheetSection) {
+  activeInfoSection.value = section
+  infoSheetOpen.value = true
+}
+
+function closeInfoSheet() {
+  infoSheetOpen.value = false
+}
+
+const qrHistoryOpen = ref(false)
+const qrHistoryLoading = ref(false)
+const qrHistoryError = ref('')
+const qrHistoryLogs = ref<StaffGateQrUsageLog[]>([])
+const qrHistoryPage = ref(1)
+const qrHistoryLastPage = ref(1)
+
+function formatQrTimestamp(value?: string | null) {
+  if (!value) return '-'
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return value
+  return new Intl.DateTimeFormat('id-ID', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'Asia/Jakarta',
+  }).format(date) + ' WIB'
+}
+
+async function loadQrHistory(page = 1) {
+  qrHistoryLoading.value = true
+  qrHistoryError.value = ''
+  try {
+    const response = await getStaffGateQrUsages(page, 15)
+    qrHistoryLogs.value = page === 1 ? response.data : [...qrHistoryLogs.value, ...response.data]
+    qrHistoryPage.value = response.current_page
+    qrHistoryLastPage.value = response.last_page
+  } catch (error) {
+    qrHistoryError.value = apiErrorMessage(error, 'Riwayat QR tidak dapat dimuat.')
+  } finally {
+    qrHistoryLoading.value = false
+  }
+}
+
+function openQrHistorySheet() {
+  qrHistoryOpen.value = true
+  void loadQrHistory(1)
+}
+
+function closeQrHistorySheet() {
+  qrHistoryOpen.value = false
+}
 const qrReasonMessage = ref('')
 const qrModalOpen = ref(false)
 const qrDataUrl = ref('')
@@ -737,8 +952,27 @@ async function savePhone() {
   }
 }
 
+function handleOpenOwnProfile() {
+  if (route.query.nik) {
+    void router.replace({ path: '/tabs/profile', query: {} })
+  } else if (profile.value?.editable === false) {
+    void loadProfile(true)
+  }
+}
+
+onIonViewWillEnter(() => {
+  const loadedNik = profile.value?.employee?.nik || profile.value?.user?.username || ''
+  const targetNik = selectedNik.value || authState.user?.username || ''
+  if (targetNik && loadedNik && loadedNik !== targetNik) {
+    void loadProfile(true)
+  } else if (!selectedNik.value && profile.value?.editable === false) {
+    void loadProfile(true)
+  }
+})
+
 onMounted(() => {
   void loadProfile(true)
+  window.addEventListener('open-own-profile', handleOpenOwnProfile)
 })
 watch(selectedNik, () => {
   closeSettingsMenu()
@@ -752,6 +986,7 @@ watch(shouldSecureScreen, (enabled) => {
 }, { immediate: true })
 onUnmounted(() => {
   closeSettingsMenu()
+  window.removeEventListener('open-own-profile', handleOpenOwnProfile)
   void setSecureScreen(false)
   if (photoPreviewUrl.value) URL.revokeObjectURL(photoPreviewUrl.value)
 })
@@ -762,115 +997,362 @@ onUnmounted(() => {
   --background: var(--hris-bg);
 }
 
-.profile-shell {
-  min-height: 100%;
-  padding: 0 0 96px;
-}
-
-/* ── Error ── */
-.error-banner {
-  margin: 12px 14px;
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: #FEE2E2;
-  color: #B91C1C;
-}
-
-/* ── Hero ── */
-.profile-hero {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding: max(20px, env(safe-area-inset-top)) 20px 52px;
-  background: linear-gradient(160deg, var(--ion-color-primary) 0%, var(--ion-color-primary-shade) 100%);
-  color: #fff;
-}
-
-.hero-actions {
-  align-self: stretch;
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-.settings-wrap {
-  position: relative;
-}
-
-.settings-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 20;
+.topbar-action-btn {
+  width: 44px;
+  height: 44px;
   border: 0;
-  background: transparent;
-  padding: 0;
-}
-
-.settings-menu {
-  position: absolute;
-  top: 40px;
-  right: 0;
-  z-index: 21;
-  width: 210px;
-  padding: 6px;
-  border-radius: 14px;
-  background: var(--hris-card-bg);
-  border: 1px solid var(--hris-border);
-  box-shadow: 0 16px 32px rgba(15, 23, 42, .2);
-}
-
-.settings-menu button {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 9px;
-  border: 0;
-  border-radius: 9px;
+  border-radius: 50%;
   background: transparent;
   color: var(--hris-text-dark);
-  font-size: 12px;
-  font-weight: 700;
-  text-align: left;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
 }
 
-.settings-menu button:disabled {
-  opacity: .48;
+.topbar-action-btn:active {
+  background: var(--hris-soft-surface-2);
 }
 
-.settings-menu ion-icon {
-  color: var(--ion-color-primary);
-  font-size: 17px;
+.topbar-action-btn ion-icon {
+  font-size: 22px;
 }
 
-.settings-menu .settings-logout {
-  margin-top: 4px;
-  border-top: 1px solid var(--hris-border);
-  border-radius: 0 0 9px 9px;
-  color: var(--ion-color-danger);
+.profile-shell {
+  padding: 14px 16px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
-.settings-menu .settings-logout ion-icon {
-  color: var(--ion-color-danger);
+.error-banner {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--hris-status-danger-bg);
+  color: var(--hris-status-danger-text);
+  font-size: 13px;
 }
 
 .hidden-input {
   display: none;
 }
 
+/* Compact Horizontal Identity Card */
+.identity-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid var(--hris-border);
+  background: var(--hris-surface);
+  box-shadow: var(--hris-shadow-sm);
+}
+
+.avatar-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.profile-avatar {
+  width: 60px;
+  height: 60px;
+  border: 2px solid var(--hris-border);
+  background: var(--hris-primary-soft);
+  color: var(--hris-primary-text);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.profile-avatar span {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+}
+
+.avatar-edit-btn {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--hris-surface);
+  background: var(--ion-color-primary);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.avatar-edit-btn ion-icon {
+  font-size: 13px;
+}
+
+.identity-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.identity-copy h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--hris-text-dark);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.identity-role {
+  margin: 3px 0 0;
+  font-size: 13px;
+  color: var(--hris-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.identity-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--hris-text-muted);
+}
+
+/* Android Account Menu List */
+.menu-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.menu-section-title {
+  margin: 0 0 0 2px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--hris-text-secondary);
+}
+
+.menu-group {
+  display: flex;
+  flex-direction: column;
+  background: var(--hris-surface);
+  border: 1px solid var(--hris-border);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--hris-shadow-sm);
+}
+
+.menu-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 58px;
+  padding: 10px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--hris-text-dark);
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu-row + .menu-row {
+  border-top: 1px solid var(--hris-border);
+}
+
+.menu-row:active {
+  background: var(--hris-surface-subtle);
+}
+
+.menu-row:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.menu-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--hris-primary-soft);
+  color: var(--ion-color-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.menu-icon ion-icon {
+  font-size: 18px;
+}
+
+.menu-copy {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.menu-copy strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--hris-text-dark);
+  line-height: 1.25;
+}
+
+.menu-copy small {
+  font-size: 12px;
+  color: var(--hris-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.menu-chevron {
+  font-size: 18px;
+  color: var(--hris-text-muted);
+  flex-shrink: 0;
+}
+
+.theme-chip {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--hris-soft-surface-2);
+  color: var(--hris-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+/* Logout Button */
+.logout-section {
+  padding-top: 2px;
+}
+
+.logout-btn {
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid rgba(220, 38, 38, 0.22);
+  border-radius: 10px;
+  background: var(--hris-status-danger-bg);
+  color: var(--hris-status-danger-text);
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.logout-btn ion-icon {
+  font-size: 19px;
+}
+
+/* Detail Info Sheet Modal */
+.info-sheet-modal {
+  --width: 100%;
+  --height: 100%;
+  --border-radius: 0;
+}
+
+.info-sheet-shell {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--hris-bg);
+}
+
+.info-sheet-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+}
+
+.detail-list {
+  display: flex;
+  flex-direction: column;
+  background: var(--hris-surface);
+  border: 1px solid var(--hris-border);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--hris-shadow-sm);
+}
+
+.detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 16px;
+}
+
+.detail-item + .detail-item {
+  border-top: 1px solid var(--hris-border);
+}
+
+.detail-item span {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--hris-text-muted);
+}
+
+.detail-item strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--hris-text-dark);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.qr-history-state {
+  padding: 28px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--hris-border);
+  background: var(--hris-surface);
+  color: var(--hris-text-muted);
+  text-align: center;
+  font-size: 13px;
+}
+
+.load-more-btn {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 12px;
+  border: 1px solid var(--hris-border);
+  border-radius: 10px;
+  background: var(--hris-surface);
+  color: var(--ion-color-primary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.load-more-btn:disabled {
+  opacity: 0.55;
+}
+
+/* Modals (Photo, Contact, QR) */
 .profile-modal {
   --background: transparent;
   --height: auto;
-  --width: min(92vw, 420px);
-  --border-radius: 18px;
+  --width: min(92vw, 400px);
+  --border-radius: 16px;
 }
 
 .profile-modal-card {
-  padding: 16px;
-  border-radius: 18px;
+  padding: 18px;
+  border-radius: 16px;
   border: 1px solid var(--hris-border);
-  background: var(--hris-card-bg);
+  background: var(--hris-surface);
   color: var(--hris-text-dark);
 }
 
@@ -878,51 +1360,52 @@ onUnmounted(() => {
   margin: 0;
   color: var(--hris-text-dark);
   font-size: 17px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .profile-modal-card p {
   margin: 6px 0 0;
   color: var(--hris-text-secondary);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.45;
 }
 
 .photo-preview {
   display: block;
-  width: min(100%, 260px);
-  max-height: 280px;
+  width: min(100%, 240px);
+  max-height: 260px;
   margin: 14px auto 0;
-  border-radius: 14px;
+  border-radius: 12px;
   object-fit: cover;
 }
 
 .modal-field {
   display: grid;
-  gap: 5px;
+  gap: 6px;
   margin-top: 14px;
 }
 
 .modal-field span {
   color: var(--hris-text-secondary);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .modal-field input,
 .modal-field textarea {
   width: 100%;
-  padding: 10px 11px;
+  min-height: 44px;
+  padding: 10px 12px;
   border: 1px solid var(--hris-input-border);
   border-radius: 10px;
   outline: none;
   background: var(--hris-input-bg);
   color: var(--hris-text-dark);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .modal-field textarea {
-  min-height: 92px;
+  min-height: 90px;
   resize: vertical;
   line-height: 1.45;
 }
@@ -934,296 +1417,31 @@ onUnmounted(() => {
 }
 
 .modal-feedback {
-  padding: 9px 10px;
-  border-radius: 9px;
-  background: rgba(34, 197, 94, .12);
-  color: #16A34A !important;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--hris-status-success-bg);
+  color: var(--hris-status-success-text) !important;
 }
 
 .modal-feedback.danger {
-  background: rgba(239, 68, 68, .12);
-  color: #DC2626 !important;
+  background: var(--hris-status-danger-bg);
+  color: var(--hris-status-danger-text) !important;
 }
 
 .modal-actions {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
-  margin-top: 14px;
+  margin-top: 16px;
 }
 
 .modal-actions ion-button {
-  min-height: 38px;
+  min-height: 40px;
   margin: 0;
-  --border-radius: 9px;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.profile-eyebrow {
-  margin: 0 0 16px;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.7);
-}
-
-.profile-avatar {
-  width: 120px;
-  height: 120px;
-  border: 3px solid rgba(255, 255, 255, 0.5);
-  background: rgba(255, 255, 255, 0.15);
-  color: #fff;
-  font-size: 26px;
-  font-weight: 600;
-  margin-bottom: 14px;
-}
-
-.profile-avatar span {
-  display: grid;
-  width: 100%;
-  height: 100%;
-  place-items: center;
-}
-
-.profile-hero h1 {
-  margin: 0 0 6px;
-  font-size: 22px;
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-.profile-subtitle {
-  margin: 0 0 12px;
+  --border-radius: 8px;
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.8);
-}
-
-.profile-username {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 14px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.15);
-  font-size: 12px;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.95);
-}
-
-.profile-username ion-icon {
-  font-size: 14px;
-}
-
-/* ── Metrics ── */
-.profile-metrics {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: -24px 14px 0;
-  position: relative;
-  z-index: 1;
-  overflow: hidden;
-  border-radius: 14px;
-  background: var(--hris-card-bg);
-  border: 1px solid var(--hris-border);
-  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.12);
-}
-
-.metric-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-  min-height: 72px;
-  text-align: center;
-  padding: 14px 8px 12px;
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-}
-
-.metric-card + .metric-card {
-  border-left: 1px solid var(--hris-border);
-}
-
-.metric-card ion-icon {
-  display: none;
-}
-
-.metric-card strong {
-  display: block;
-  max-width: 100%;
-  color: var(--hris-text-dark);
-  font-size: 12px;
-  font-weight: 800;
-  line-height: 1.2;
-  margin-bottom: 6px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.metric-card span {
-  display: block;
-  color: var(--hris-text-secondary);
-  font-size: 9px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0;
-}
-
-/* ── Sections ── */
-.profile-section {
-  margin-top: 20px;
-  padding: 0 14px;
-}
-
-.profile-section h2 {
-  margin: 0 0 10px;
-  color: var(--hris-text-secondary);
-  font-size: 11px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
-}
-
-/* Group: satu card container, divider antar row */
-.info-group {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  /* background: var(--hris-card-bg); */
-  border-radius: 14px;
-}
-
-.info-row {
-  display: flex;
-  gap: 9px;
-  align-items: center;
-  min-width: 0;
-  padding: 10px;
-  border: 1px solid var(--hris-border);
-  border-radius: 12px;
-  background: var(--hris-card-bg);
-}
-
-.info-icon {
-  flex: 0 0 auto;
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
-  background: var(--hris-soft-surface);
-  color: var(--ion-color-primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.info-icon ion-icon {
-  font-size: 15px;
-}
-
-.info-copy {
-  min-width: 0;
-  flex: 1;
-}
-
-.info-copy span {
-  display: block;
-  color: var(--hris-text-secondary);
-  font-size: 10px;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.3px;
-  text-transform: capitalize;
-}
-
-.info-copy strong {
-  display: block;
-  margin-top: 2px;
-  color: var(--hris-text-dark);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.4;
-  text-transform: uppercase;
-  overflow-wrap: anywhere;
-}
-
-/* ── Actions ── */
-/* ── Skeleton ── */
-@keyframes shimmer {
-  0% { opacity: 0.35; }
-  50% { opacity: 0.7; }
-  100% { opacity: 0.35; }
-}
-
-.skeleton-wrap {
-  padding: 0 14px;
-  padding-top: max(20px, env(safe-area-inset-top));
-  display: grid;
-  gap: 10px;
-}
-
-.skeleton-hero,
-.skeleton-metric,
-.skeleton-row {
-  background: var(--hris-card-bg);
-  border: 1px solid var(--hris-border);
-  border-radius: 16px;
-  animation: shimmer 1.4s ease-in-out infinite;
-}
-
-.skeleton-hero {
-  height: 220px;
-  border-radius: 20px;
-}
-
-.skeleton-metrics {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.skeleton-metric {
-  height: 80px;
-}
-
-.skeleton-row {
-  height: 56px;
-}
-
-.theme-toggle {
-  width: 32px;
-  height: 32px;
-  border-radius: 999px;
-  border: 1px solid var(--hris-border);
-  background: var(--hris-card-bg);
-  color: var(--hris-text-dark);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
-}
-
-.theme-toggle ion-icon {
-  font-size: 18px;
-}
-
-.theme-toggle--hero {
-  margin-bottom: 8px;
-  background: rgba(255, 255, 255, 0.14);
-  border-color: rgba(255, 255, 255, 0.18);
-  color: #fff;
-}
-
-.profile-qr-button {
-  color: #fff;
-}
-
-.profile-qr-button ion-icon {
-  font-size: 18px;
+  text-transform: none;
 }
 
 .profile-qr-modal {
@@ -1232,14 +1450,14 @@ onUnmounted(() => {
 
 .qr-frame {
   display: grid;
-  width: min(100%, 300px);
+  width: min(100%, 280px);
   aspect-ratio: 1;
   place-items: center;
-  margin: 16px auto 12px;
-  padding: 10px;
+  margin: 14px auto 12px;
+  padding: 12px;
   border: 1px solid var(--hris-border);
-  border-radius: 16px;
-  background: #fff;
+  border-radius: 12px;
+  background: #FFFFFF;
 }
 
 .qr-frame img {
@@ -1250,22 +1468,36 @@ onUnmounted(() => {
 }
 
 .qr-frame span {
-  color: #64748b;
-  font-size: 12px;
-  font-weight: 700;
+  color: #64748B;
+  font-size: 13px;
+  font-weight: 600;
 }
 
-.profile-qr-modal code {
-  display: block;
-  max-height: 86px;
-  overflow: auto;
-  padding: 10px;
-  border-radius: 10px;
-  background: var(--hris-soft-surface);
-  color: var(--hris-text-dark);
-  font-size: 10px;
-  line-height: 1.4;
-  text-align: left;
-  overflow-wrap: anywhere;
+/* Skeleton */
+@keyframes shimmer {
+  0% { opacity: 0.4; }
+  50% { opacity: 0.75; }
+  100% { opacity: 0.4; }
+}
+
+.skeleton-wrap {
+  display: grid;
+  gap: 12px;
+}
+
+.skeleton-identity,
+.skeleton-row {
+  background: var(--hris-surface);
+  border: 1px solid var(--hris-border);
+  border-radius: 12px;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.skeleton-identity {
+  height: 92px;
+}
+
+.skeleton-row {
+  height: 58px;
 }
 </style>

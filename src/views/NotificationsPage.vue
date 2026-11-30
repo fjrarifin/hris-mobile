@@ -1,16 +1,14 @@
 <template>
   <ion-page>
     <ion-content fullscreen class="notifications-page">
+      <header class="android-topbar">
+        <button type="button" class="android-topbar-back" aria-label="Kembali" @click="goBack">
+          <ion-icon :icon="arrowBackOutline" />
+        </button>
+        <h1 class="android-topbar-title">Notifikasi</h1>
+      </header>
+
       <main class="notifications-shell">
-        <header class="page-header">
-          <button type="button" class="back-btn" aria-label="Kembali" @click="goBack">
-            <ion-icon :icon="chevronBackOutline" />
-          </button>
-          <div>
-            <span class="page-eyebrow">Pusat Notifikasi</span>
-            <h1>Notifikasi</h1>
-          </div>
-        </header>
 
         <section class="summary-card">
           <div class="summary-icon">
@@ -56,7 +54,7 @@ import {
   IonPage,
 } from '@ionic/vue'
 import {
-  chevronBackOutline,
+  arrowBackOutline,
   notificationsOutline,
 } from 'ionicons/icons'
 import { useRouter } from 'vue-router'
@@ -128,78 +126,36 @@ onUnmounted(() => window.clearInterval(relativeTimeTimer))
 }
 
 .notifications-shell {
-  min-height: 100%;
-  padding: max(18px, env(safe-area-inset-top)) 14px 84px;
+  padding: 14px 16px 32px;
   display: grid;
   align-content: start;
-  gap: 10px;
-}
-
-.page-header {
-  display: flex;
-  align-items: center;
   gap: 12px;
-}
-
-.back-btn {
-  width: 34px;
-  height: 34px;
-  border-radius: 11px;
-  border: 1px solid var(--hris-border);
-  background: var(--hris-card-bg);
-  color: var(--hris-text-dark);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
-  cursor: pointer;
-}
-
-.back-btn ion-icon {
-  font-size: 17px;
-}
-
-.page-eyebrow {
-  display: block;
-  color: var(--ion-color-primary);
-  font-size: 10px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.7px;
-}
-
-.page-header h1 {
-  margin: 3px 0 0;
-  color: var(--hris-text-light);
-  font-size: 21px;
-  font-weight: 900;
 }
 
 .summary-card,
 .notification-card {
-  background: var(--hris-card-bg);
+  background: var(--hris-surface);
   border: 1px solid var(--hris-border);
-  border-radius: 14px;
-  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+  border-radius: 12px;
+  box-shadow: var(--hris-shadow-sm);
 }
 
 .notification-card--read {
-  opacity: .76;
+  opacity: 0.72;
 }
 
 .summary-card {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 12px;
+  gap: 12px;
+  padding: 14px;
 }
 
 .summary-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 11px;
-  background: rgba(59, 130, 246, 0.12);
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--hris-primary-soft);
   color: var(--ion-color-primary);
   display: flex;
   align-items: center;
@@ -208,20 +164,20 @@ onUnmounted(() => window.clearInterval(relativeTimeTimer))
 }
 
 .summary-icon ion-icon {
-  font-size: 19px;
+  font-size: 20px;
 }
 
 .summary-card p {
-  margin: 0 0 4px;
-  color: var(--hris-text-secondary);
-  font-size: 11px;
-  font-weight: 700;
+  margin: 0 0 2px;
+  color: var(--hris-text-muted);
+  font-size: 12px;
+  font-weight: 500;
 }
 
 .summary-card strong {
   color: var(--hris-text-dark);
-  font-size: 13px;
-  font-weight: 850;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .notification-list {
@@ -233,17 +189,16 @@ onUnmounted(() => window.clearInterval(relativeTimeTimer))
   position: relative;
   display: flex;
   gap: 10px;
-  padding: 12px;
+  padding: 14px;
   cursor: pointer;
 }
 
 .notification-dot {
   width: 8px;
   height: 8px;
-  margin-top: 5px;
+  margin-top: 6px;
   border-radius: 50%;
-  background: #22C55E;
-  box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.12);
+  background: var(--ion-color-primary);
   flex-shrink: 0;
 }
 
@@ -251,45 +206,45 @@ onUnmounted(() => window.clearInterval(relativeTimeTimer))
   flex: 1;
   min-width: 0;
   display: grid;
-  gap: 5px;
+  gap: 4px;
 }
 
 .notification-meta {
   display: flex;
   align-items: flex-start;
-  padding-right: 72px;
+  padding-right: 76px;
 }
 
 .notification-meta strong {
   color: var(--hris-text-dark);
-  font-size: 13px;
-  font-weight: 850;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .notification-time {
   position: absolute;
-  top: 12px;
-  right: 12px;
+  top: 14px;
+  right: 14px;
   color: var(--hris-text-muted);
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 11px;
+  font-weight: 500;
   white-space: nowrap;
 }
 
 .notification-copy p {
   margin: 0;
   color: var(--hris-text-secondary);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.45;
 }
 
 .empty-state {
   margin: 0;
-  padding: 18px 12px;
-  border-radius: 14px;
+  padding: 24px 16px;
+  border-radius: 12px;
   border: 1px dashed var(--hris-border);
-  color: var(--hris-text-secondary);
-  font-size: 12px;
+  color: var(--hris-text-muted);
+  font-size: 13px;
   text-align: center;
 }
 </style>

@@ -1,16 +1,16 @@
 <template>
   <ion-page>
     <ion-content fullscreen class="password-page">
-      <main class="password-shell">
-        <button type="button" class="back-button" @click="goBack">
-          <ion-icon :icon="arrowBackOutline" aria-hidden="true" />
-          Kembali
+      <header class="android-topbar">
+        <button type="button" class="android-topbar-back" aria-label="Kembali" @click="goBack">
+          <ion-icon :icon="arrowBackOutline" />
         </button>
+        <h1 class="android-topbar-title">Ganti Password</h1>
+      </header>
 
+      <main class="password-shell">
         <section class="heading">
-          <ion-icon :icon="keyOutline" aria-hidden="true" />
-          <h1>Ganti Password</h1>
-          <p>Gunakan password baru minimal 8 karakter untuk menjaga keamanan akun.</p>
+          <p>Gunakan password baru minimal 8 karakter untuk menjaga keamanan akun Anda.</p>
         </section>
 
         <form class="password-panel" @submit.prevent="submit">
@@ -61,7 +61,7 @@
 
 <script setup lang="ts">
 import { IonButton, IonContent, IonIcon, IonInput, IonItem, IonPage, IonSpinner } from '@ionic/vue'
-import { arrowBackOutline, keyOutline } from 'ionicons/icons'
+import { arrowBackOutline } from 'ionicons/icons'
 import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { apiErrorMessage } from '@/services/api'
@@ -110,85 +110,47 @@ async function goBack() {
 }
 
 .password-shell {
-  min-height: 100%;
-  padding: max(20px, env(safe-area-inset-top)) 18px 22px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 16px;
-}
-
-.back-button {
-  display: inline-flex;
-  align-items: center;
-  align-self: flex-start;
-  gap: 5px;
-  padding: 6px 0;
-  border: 0;
-  background: transparent;
-  color: var(--ion-color-primary);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.back-button ion-icon {
-  font-size: 16px;
-}
-
-.heading {
-  text-align: center;
-}
-
-.heading ion-icon {
-  width: 38px;
-  height: 38px;
-  padding: 11px;
-  border-radius: 50%;
-  background: rgba(56, 189, 248, .12);
-  color: var(--hris-sky-blue);
-}
-
-.heading h1 {
-  margin: 11px 0 0;
-  color: var(--hris-text-light);
-  font-size: 21px;
-  font-weight: 800;
-  letter-spacing: 0;
+  gap: 14px;
+  max-width: 440px;
+  margin: 0 auto;
 }
 
 .heading p {
-  margin: 6px auto 0;
-  max-width: 300px;
+  margin: 0;
   color: var(--hris-text-secondary);
-  font-size: 12px;
-  line-height: 1.45;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 .password-panel {
-  padding: 16px;
-  border-radius: var(--hris-radius-lg);
-  background: var(--hris-card-bg);
-  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+  padding: 18px;
+  border: 1px solid var(--hris-border);
+  border-radius: 14px;
+  background: var(--hris-surface);
+  box-shadow: var(--hris-shadow-sm);
 }
 
 .field {
-  --min-height: 46px;
+  --min-height: 52px;
   --background: var(--hris-input-bg);
   --color: var(--hris-text-dark);
-  --border-radius: 11px;
+  --border-radius: 10px;
   --padding-start: 12px;
   --inner-padding-end: 12px;
-  margin-top: 10px;
+  margin-top: 12px;
   border: 1px solid var(--hris-input-border);
-  border-radius: 11px;
+  border-radius: 10px;
 }
 
 .field ion-input {
   --color: var(--hris-text-dark);
-  --placeholder-color: var(--hris-text-secondary);
+  --placeholder-color: var(--hris-input-placeholder);
   --placeholder-opacity: 1;
   color: var(--hris-text-dark);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .field:first-child {
@@ -196,27 +158,29 @@ async function goBack() {
 }
 
 .feedback {
-  margin: 11px 0 0;
+  margin: 12px 0 0;
   padding: 10px 12px;
-  border-radius: 10px;
-  background: #ecfdf5;
-  color: #047857;
-  font-size: 12px;
-  line-height: 1.4;
+  border-radius: 8px;
+  background: var(--hris-status-success-bg);
+  color: var(--hris-status-success-text);
+  font-size: 13px;
+  line-height: 1.45;
 }
 
 .feedback.danger {
-  background: #fef2f2;
-  color: #b91c1c;
+  background: var(--hris-status-danger-bg);
+  color: var(--hris-status-danger-text);
 }
 
 .submit-button {
-  margin-top: 14px;
-  height: 42px;
+  margin-top: 16px;
+  min-height: 46px;
   --border-radius: 10px;
   --background: var(--hris-primary-button-bg);
   --background-activated: var(--hris-primary-button-bg-active);
-  font-size: 13px;
-  font-weight: 800;
+  --box-shadow: none;
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: none;
 }
 </style>

@@ -1,165 +1,170 @@
 <template>
   <ion-page>
     <ion-content fullscreen class="login-page">
-      <main class="login-shell">
+      <div class="login-shell">
+        <!-- TOP BRAND CANVAS -->
+        <aside class="login-brand-panel" aria-label="Informasi Sistem HRIS">
+          <div class="brand-inner">
+            <div class="brand-emblem">
+              <img src="/hris_logo.svg" alt="Logo HRIS" class="login-logo-img" width="72" height="72" />
+            </div>
 
-        <!-- Decorative orbs -->
-        <div class="orb orb1" />
-        <div class="orb orb2" />
-        <div class="orb orb3" />
+            <div class="brand-headline-block">
+              <span class="brand-eyebrow">HOMPIM PLAY PORTAL</span>
+              <h1>HRIS</h1>
+              <p class="brand-subtitle">Human Resource Information System</p>
+            </div>
 
-        <!-- Top bar: logo -->
-        <header class="topbar">
-          <img src="/app-icon.png" class="ess-badge" alt="App Icon" />
-          <span class="logo-name">Employee Self Service</span>
-          <div class="logo-chip">
-            <img v-if="BACKEND_LOGO_URL" :src="BACKEND_LOGO_URL" alt="Logo" class="logo-img" />
-            <ion-icon v-else :icon="businessOutline" class="logo-icon" />
+            <div class="brand-pillar-pills" aria-label="Modul Utama HRIS">
+              <span>Kehadiran</span>
+              <span>Payroll</span>
+              <span>Employee Self Service</span>
+            </div>
           </div>
-        </header>
+        </aside>
 
-        <!-- Hero -->
-        <section class="hero">
-          <div class="hero-eyebrow">
-            <span class="hero-dot" />
-            Portal Karyawan
-          </div>
-          <h1 class="hero-title">Selamat datang<span class="hero-accent">.</span></h1>
-          <p class="hero-sub">Masuk menggunakan NIK dan password Anda.</p>
-        </section>
+        <!-- BOTTOM FORM SHEET -->
+        <section class="login-form-panel" aria-label="Formulir Masuk HRIS">
+          <header class="form-panel-head">
+            <h2>Masuk ke Akun Anda</h2>
+            <p>Masukkan NIK karyawan terdaftar untuk melanjutkan.</p>
+          </header>
 
-        <!-- Form card -->
-        <section class="form-card">
-          <form autocomplete="on" @submit.prevent="submit">
-
-            <!-- NIK field -->
-            <div class="field" :class="{ 'field--focus': nikFocus, 'field--error': !!errorMessage }">
-              <ion-icon :icon="idCardOutline" class="field-icon" aria-hidden="true" />
-              <div class="field-inner">
-                <ion-input
+          <form class="login-form" autocomplete="on" @submit.prevent="submit">
+            <div class="form-group">
+              <label for="mobile-login-nik">NIK</label>
+              <div
+                class="input-icon-wrap"
+                :class="{ 'field--focus': nikFocus, 'field--error': !!errorMessage }"
+              >
+                <ion-icon :icon="personOutline" class="field-icon" aria-hidden="true" />
+                <input
+                  id="mobile-login-nik"
                   v-model.trim="form.username"
-                  label="NIK"
-                  label-placement="floating"
+                  type="text"
                   name="username"
                   autocomplete="username"
                   inputmode="text"
+                  placeholder="Contoh: HPP25120147"
+                  class="input-control has-left-icon"
+                  :class="{ 'has-right-btn': Boolean(form.username) }"
                   required
-                  class="field-input"
-                  @ionFocus="nikFocus = true"
-                  @ionBlur="nikFocus = false"
+                  @focus="nikFocus = true"
+                  @blur="nikFocus = false"
                 />
+                <button
+                  v-if="form.username"
+                  type="button"
+                  class="field-action-btn"
+                  aria-label="Hapus NIK"
+                  @click="clearSavedNik"
+                >
+                  <ion-icon :icon="closeOutline" aria-hidden="true" />
+                </button>
               </div>
             </div>
 
-            <!-- Password field -->
-            <div class="field" :class="{ 'field--focus': pwFocus, 'field--error': !!errorMessage }">
-              <ion-icon :icon="lockClosedOutline" class="field-icon" aria-hidden="true" />
-              <div class="field-inner">
-                <ion-input
+            <div class="form-group">
+              <label for="mobile-login-password">Password</label>
+              <div
+                class="input-icon-wrap"
+                :class="{ 'field--focus': pwFocus, 'field--error': !!errorMessage }"
+              >
+                <ion-icon :icon="lockClosedOutline" class="field-icon" aria-hidden="true" />
+                <input
+                  id="mobile-login-password"
                   v-model="form.password"
                   :type="showPassword ? 'text' : 'password'"
-                  label="Password"
-                  label-placement="floating"
                   name="password"
                   autocomplete="current-password"
+                  placeholder="Masukkan password Anda"
+                  class="input-control has-left-icon has-right-btn"
                   required
-                  class="field-input"
-                  @ionFocus="pwFocus = true"
-                  @ionBlur="pwFocus = false"
+                  @focus="pwFocus = true"
+                  @blur="pwFocus = false"
                 />
+                <button
+                  type="button"
+                  class="field-action-btn"
+                  :aria-label="showPassword ? 'Sembunyikan password' : 'Tampilkan password'"
+                  @click="showPassword = !showPassword"
+                >
+                  <ion-icon :icon="showPassword ? eyeOffOutline : eyeOutline" aria-hidden="true" />
+                </button>
               </div>
+            </div>
+
+            <div class="login-options-row">
+              <label class="remember-nik-row">
+                <input v-model="rememberUsername" type="checkbox" />
+                <span>Ingat NIK saya</span>
+              </label>
               <button
                 type="button"
-                class="eye-btn"
-                :aria-label="showPassword ? 'Sembunyikan password' : 'Tampilkan password'"
-                @click="showPassword = !showPassword"
+                class="forgot-password-link"
+                @click="router.push('/forgot-password')"
               >
-                <ion-icon :icon="showPassword ? eyeOffOutline : eyeOutline" aria-hidden="true" />
+                Lupa password?
               </button>
             </div>
 
-            <label class="remember-row">
-              <input v-model="rememberUsername" type="checkbox" />
-              <span>Ingat NIK saya</span>
-            </label>
-
-            <!-- Submit -->
-            <ion-button
-              expand="block"
-              type="submit"
-              class="submit-btn"
-              :disabled="loading"
-            >
-              <ion-spinner v-if="loading" name="crescent" slot="start" />
-              <span>{{ loading ? 'Memverifikasi...' : 'Masuk' }}</span>
-            </ion-button>
-
+            <button type="submit" class="login-submit-btn" :disabled="loading">
+              <ion-spinner v-if="loading" name="crescent" class="submit-spinner" />
+              <span>{{ loading ? 'Memverifikasi akses...' : 'Masuk ke HRIS' }}</span>
+            </button>
           </form>
 
-          <!-- Divider -->
-          <div class="divider-row">
-            <span class="divider-line" />
-            <span class="divider-txt">atau</span>
-            <span class="divider-line" />
-          </div>
-
-          <!-- Action buttons -->
-          <div class="action-row">
-            <a href="https://wa.me/6282343512356" class="action-btn">
-              <ion-icon :icon="logoWhatsapp" class="action-icon whatsapp" aria-hidden="true" />
-              <span>Hubungi IT</span>
-            </a>
-            <button type="button" class="action-btn" @click="showHelp">
-              <ion-icon :icon="helpCircleOutline" class="action-icon" aria-hidden="true" />
-              <span>Bantuan</span>
-            </button>
-          </div>
-
-          <p class="ver-txt">© 2026 · Build by IT Dept · v{{ appVersion }} </p>
+          <footer class="form-panel-footer">
+            <p>Gunakan NIK dan kata sandi akun HRIS Anda.</p>
+            <div class="footer-links">
+              <a href="https://wa.me/6282343512356" class="footer-credit-link">
+                Build By IT Dept HomPim Play
+              </a>
+              <span class="footer-dot" aria-hidden="true">·</span>
+              <button type="button" class="footer-help-link" @click="showHelp">Panduan</button>
+            </div>
+            <span class="ver-txt">v{{ appVersion }}</span>
+          </footer>
         </section>
-      </main>
+      </div>
     </ion-content>
   </ion-page>
 </template>
 
 <script setup lang="ts">
+import { IonContent, IonIcon, IonPage, IonSpinner } from '@ionic/vue'
 import {
-  IonButton,
-  IonContent,
-  IonIcon,
-  IonInput,
-  IonPage,
-  IonSpinner,
-} from '@ionic/vue'
-import {
-  businessOutline,
+  closeOutline,
   eyeOffOutline,
   eyeOutline,
-  helpCircleOutline,
-  idCardOutline,
   lockClosedOutline,
-  logoWhatsapp,
+  personOutline,
 } from 'ionicons/icons'
 import { onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { showAppAlert } from '@/services/alerts'
-import { ApiRequestError, BACKEND_LOGO_URL, apiErrorMessage, isApiRequestError } from '@/services/api'
+import { ApiRequestError, apiErrorMessage, isApiRequestError } from '@/services/api'
 import { loginEmployee } from '@/services/auth'
 import { checkForAppUpdate } from '@/services/appUpdate'
 
 const router = useRouter()
-const appVersion = import.meta.env.VITE_APP_VERSION || '1.7.7'
+const appVersion = import.meta.env.VITE_APP_VERSION || '1.7.8'
 
 const form = reactive({ username: '', password: '' })
-const loading  = ref(false)
+const loading = ref(false)
 const errorMessage = ref('')
 const showPassword = ref(false)
 const nikFocus = ref(false)
-const pwFocus  = ref(false)
+const pwFocus = ref(false)
 const rememberUsername = ref(false)
 const REMEMBER_USERNAME_KEY = 'hris_mobile_remember_username'
 
-/* ── Active session message ──────────────────────────── */
+function clearSavedNik() {
+  form.username = ''
+  rememberUsername.value = false
+  localStorage.removeItem(REMEMBER_USERNAME_KEY)
+}
+
 function formatSessionTime(value?: string | null) {
   if (!value) return '-'
   return new Intl.DateTimeFormat('id-ID', {
@@ -170,31 +175,32 @@ function formatSessionTime(value?: string | null) {
 }
 
 function activeSessionMessage(error: ApiRequestError) {
-  const session   = error.data.active_session
+  const session = error.data.active_session
   const lastActive = formatSessionTime(session?.last_active_at)
   return `Akun ini sedang login di perangkat lain. Aktivitas terakhir: ${lastActive} WIB.`
 }
 
-/* ── Bantuan alert ───────────────────────────────────── */
 async function showHelp() {
   await showAppAlert({
     header: 'Bantuan Login',
-    message: 'Gunakan NIK dan password yang diberikan HRD. Jika lupa password, kirim OTP ke nomor WhatsApp yang terdaftar.',
+    message:
+      'Gunakan NIK dan password yang diberikan HRD. Jika lupa password, kirim OTP ke nomor WhatsApp yang terdaftar.',
     type: 'info',
     buttons: [
       {
         text: 'Lupa Password',
-        handler: () => { void router.push('/forgot-password') },
+        handler: () => {
+          void router.push('/forgot-password')
+        },
       },
       { text: 'Tutup', role: 'cancel' },
     ],
   })
 }
 
-/* ── Submit ──────────────────────────────────────────── */
 async function submit() {
   if (loading.value) return
-  loading.value  = true
+  loading.value = true
   errorMessage.value = ''
 
   try {
@@ -208,7 +214,6 @@ async function submit() {
 
     await router.replace('/tabs/home')
     void checkForAppUpdate({ silent: false })
-
   } catch (error) {
     let msg = apiErrorMessage(error, 'Login gagal. Periksa NIK dan password.')
 
@@ -226,9 +231,8 @@ async function submit() {
 
     errorMessage.value = msg
 
-    /* Shake animation on fields */
     const fields = document.querySelectorAll<HTMLElement>('.field--error')
-    fields.forEach(el => {
+    fields.forEach((el) => {
       el.classList.remove('field--shake')
       void el.offsetWidth
       el.classList.add('field--shake')
@@ -239,7 +243,6 @@ async function submit() {
       message: msg,
       type: 'danger',
     })
-
   } finally {
     loading.value = false
   }
@@ -256,315 +259,331 @@ onMounted(() => {
 </script>
 
 <style scoped>
-/* ─── Page ─────────────────────────────────────────── */
 .login-page {
-  --background: #0A0F1E;
+  --background: #0b162c;
 }
 
 .login-shell {
   min-height: 100%;
   display: flex;
   flex-direction: column;
-  padding: max(20px, env(safe-area-inset-top)) 20px 0;
-  position: relative;
-  overflow: hidden;
+  background: #0b162c;
 }
 
-/* ─── Orbs ─────────────────────────────────────────── */
-.orb {
-  position: absolute;
-  border-radius: 50%;
-  pointer-events: none;
-}
-.orb1 {
-  width: 280px; height: 280px;
-  background: #1E3A8A;
-  opacity: .45;
-  top: -80px; right: -70px;
-}
-.orb2 {
-  width: 180px; height: 180px;
-  background: #4338CA;
-  opacity: .3;
-  top: 100px; left: -60px;
-}
-.orb3 {
-  width: 120px; height: 120px;
-  background: #38BDF8;
-  opacity: .1;
-  bottom: 38%; right: 20px;
-}
-
-/* ─── Topbar ────────────────────────────────────────── */
-.topbar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: auto;
-  position: relative;
-  z-index: 1;
-}
-
-.logo-chip {
-  width: 54px; height: 54px;
-  background: rgba(129, 140, 248, .15);
-  border: 1px solid rgba(129, 140, 248, .35);
-  border-radius: 10px;
+/* TOP BRAND CANVAS */
+.login-brand-panel {
+  flex: 1 1 auto;
+  min-height: 44vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
-  margin-left: auto;
+  padding: calc(max(24px, env(safe-area-inset-top)) + 12px) 24px 44px;
+  background:
+    radial-gradient(ellipse 75% 55% at 15% 12%, rgba(37, 99, 235, 0.36), transparent 62%),
+    radial-gradient(ellipse 65% 50% at 85% 88%, rgba(14, 116, 144, 0.28), transparent 60%),
+    linear-gradient(135deg, #0b162c 0%, #15294e 52%, #1d3c7a 100%);
+  color: #f8fafc;
 }
 
-.logo-img {
-  width: 100%; height: 100%;
-  object-fit: contain;
-  padding: 4px;
-}
-
-.logo-icon {
-  font-size: 20px;
-  color: #818CF8;
-}
-
-.logo-name {
-  font-size: 18px;
-  font-weight: 700;
-  color: #C7D2FE;
-}
-
-.ess-badge {
-  width: 48px;
-  height: 48px;
-  object-fit: cover;
-  border-radius: 6px;
-}
-
-/* ─── Hero ─────────────────────────────────────────── */
-.hero {
-  flex: 1;
+.brand-inner {
+  width: 100%;
+  max-width: 380px;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  padding: 20px 0 16px;
-  position: relative;
-  z-index: 1;
-}
-
-.hero-eyebrow {
-  display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  font-weight: 700;
-  color: #818CF8;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  margin-bottom: 10px;
+  text-align: center;
+  gap: 14px;
 }
 
-.hero-dot {
-  display: inline-block;
-  width: 6px; height: 6px;
+.brand-emblem {
+  width: 80px;
+  height: 80px;
   border-radius: 50%;
-  background: #818CF8;
-}
-
-.hero-title {
-  margin: 0 0 10px;
-  font-size: 40px;
-  font-weight: 800;
-  color: #E0E7FF;
-  line-height: 1.1;
-  letter-spacing: -1px;
-}
-
-.hero-accent {
-  color: #38BDF8;
-}
-
-.hero-sub {
-  margin: 0;
-  font-size: 13px;
-  color: #6272A4;
-  line-height: 1.6;
-}
-
-/* ─── Form Card ────────────────────────────────────── */
-.form-card {
-  background: #fff;
-  border-radius: 24px 24px 0 0;
-  padding: 22px 20px max(20px, env(safe-area-inset-bottom));
-  margin: 0 -20px;
-  position: relative;
-  z-index: 1;
-}
-
-/* ─── Fields ───────────────────────────────────────── */
-.field {
+  padding: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(148, 163, 184, 0.32);
   display: flex;
   align-items: center;
-  gap: 10px;
-  background: #F5F7FF;
-  border: 1px solid #C7D2FE;
-  border-radius: 14px;
-  padding: 0 14px;
-  min-height: 58px;
-  margin-bottom: 10px;
-  transition: border-color .2s, box-shadow .2s;
+  justify-content: center;
 }
 
-.field--focus {
-  border-color: #818CF8;
-  box-shadow: 0 0 0 3px rgba(129, 140, 248, .12);
-  background: #F8F7FF;
+.login-logo-img {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
 }
 
-.field--error {
-  border-color: #F87171;
-  background: #FFF5F5;
+.brand-headline-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
-/* Shake animation */
-@keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  20%       { transform: translateX(-6px); }
-  40%       { transform: translateX(6px); }
-  60%       { transform: translateX(-4px); }
-  80%       { transform: translateX(4px); }
-}
-.field--shake {
-  animation: shake .4s ease;
+.brand-eyebrow {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #93c5fd;
 }
 
-.field-icon {
-  font-size: 20px;
-  color: #818CF8;
-  flex-shrink: 0;
-  transition: color .2s;
+.brand-headline-block h1 {
+  margin: 0;
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  color: #ffffff;
 }
 
-.field--focus .field-icon { color: #6366F1; }
-.field--error .field-icon { color: #F87171; }
+.brand-subtitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: #dbeafe;
+}
 
-.remember-row {
-  display: inline-flex;
-  align-items: center;
+.brand-pillar-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 8px;
-  margin: 0 0 12px;
-  color: #3730A3;
+}
+
+.brand-pillar-pills span {
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.45);
+  border: 1px solid rgba(147, 197, 253, 0.3);
+  color: #f1f5f9;
   font-size: 12px;
   font-weight: 700;
 }
 
-.remember-row input {
-  width: 16px;
-  height: 16px;
-  accent-color: #1E3A8A;
+/* BOTTOM FORM SHEET */
+.login-form-panel {
+  flex: 0 0 auto;
+  margin-top: -20px;
+  border-radius: 24px 24px 0 0;
+  padding: 24px 20px calc(max(20px, env(safe-area-inset-bottom)) + 8px);
+  background: var(--hris-surface, #ffffff);
+  box-shadow: 0 -12px 32px rgba(2, 6, 23, 0.28);
+  position: relative;
+  z-index: 2;
 }
 
-.field-inner {
-  flex: 1;
-  min-width: 0;
-}
-
-.field-input {
-  --color: #1E1B4B;
-  --placeholder-color: #A5B4FC;
-  --background: transparent;
-  --padding-start: 0;
-  --padding-end: 0;
-}
-
-.eye-btn {
-  background: none;
-  border: none;
-  padding: 4px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  font-size: 20px;
-  color: #A5B4FC;
-  flex-shrink: 0;
-}
-
-/* ─── Submit ───────────────────────────────────────── */
-.submit-btn {
-  margin-top: 4px;
-  height: 52px;
-  --border-radius: 14px;
-  --background: #1E3A8A;
-  --background-activated: #1e40af;
-  --box-shadow: 0 6px 20px rgba(30, 58, 138, .4);
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: .3px;
-}
-
-/* ─── Divider ──────────────────────────────────────── */
-.divider-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 16px 0;
-}
-
-.divider-line {
-  flex: 1;
-  height: 1px;
-  background: #E0E7FF;
-}
-
-.divider-txt {
-  font-size: 11px;
-  color: #A5B4FC;
-  font-weight: 600;
-}
-
-/* ─── Action buttons ───────────────────────────────── */
-.action-row {
-  display: flex;
-  gap: 10px;
+.form-panel-head {
   margin-bottom: 16px;
 }
 
-.action-btn {
-  flex: 1;
+.form-panel-head h2 {
+  margin: 0 0 4px;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--hris-text, #0f172a);
+}
+
+.form-panel-head p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--hris-text-muted, #64748b);
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-group label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--hris-text, #0f172a);
+}
+
+.input-icon-wrap {
+  position: relative;
   display: flex;
   align-items: center;
+}
+
+.field-icon {
+  position: absolute;
+  left: 12px;
+  font-size: 18px;
+  color: var(--hris-text-muted, #64748b);
+  pointer-events: none;
+}
+
+.input-control {
+  width: 100%;
+  min-height: 44px;
+  height: 44px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  background: var(--hris-bg, #f8fafc);
+  border: 1px solid var(--hris-border, #cbd5e1);
+  color: var(--hris-text, #0f172a);
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.input-control.has-left-icon {
+  padding-left: 40px;
+}
+
+.input-control.has-right-btn {
+  padding-right: 44px;
+}
+
+.input-control:focus {
+  background: var(--hris-surface, #ffffff);
+  border-color: #1d4ed8;
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.16);
+}
+
+.field--error .input-control {
+  border-color: #dc2626;
+}
+
+.field--shake {
+  animation: shake 0.32s ease;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+.field-action-btn {
+  position: absolute;
+  right: 4px;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--hris-text-muted, #64748b);
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
-  gap: 6px;
-  background: #F5F7FF;
-  border: 1px solid #C7D2FE;
-  border-radius: 12px;
-  height: 42px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #3730A3;
+  font-size: 18px;
   cursor: pointer;
-  text-decoration: none;
-  transition: background .15s;
 }
 
-.action-btn:active {
-  background: #EEF2FF;
+.login-options-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
-.action-icon {
-  font-size: 17px;
-  color: #818CF8;
+.remember-nik-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--hris-text, #1e293b);
+  cursor: pointer;
 }
 
-.action-icon.whatsapp {
-  color: #25D366;
+.remember-nik-row input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: #1d4ed8;
 }
 
-/* ─── Version ──────────────────────────────────────── */
-.ver-txt {
+.forgot-password-link {
+  min-height: 40px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--hris-primary, #1d4ed8);
+  cursor: pointer;
+}
+
+.login-submit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 46px;
+  height: 46px;
+  border: 0;
+  border-radius: 10px;
+  background: #1d4ed8;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.login-submit-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.submit-spinner {
+  width: 18px;
+  height: 18px;
+  color: #ffffff;
+}
+
+.form-panel-footer {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--hris-border, #e2e8f0);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.form-panel-footer p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--hris-text-muted, #64748b);
   text-align: center;
+}
+
+.footer-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.footer-credit-link,
+.footer-help-link {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--hris-primary, #1d4ed8);
+  text-decoration: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.footer-dot,
+.ver-txt {
   font-size: 11px;
-  color: #3b5cdd;
-  opacity: .6;
+  color: var(--hris-text-muted, #94a3b8);
 }
 </style>

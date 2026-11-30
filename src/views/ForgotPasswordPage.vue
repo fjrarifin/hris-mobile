@@ -1,10 +1,15 @@
 <template>
   <ion-page>
     <ion-content fullscreen class="reset-page">
+      <header class="android-topbar">
+        <button type="button" class="android-topbar-back" aria-label="Kembali" @click="goBack">
+          <ion-icon :icon="arrowBackOutline" />
+        </button>
+        <h1 class="android-topbar-title">{{ title }}</h1>
+      </header>
+
       <main class="reset-shell">
         <section class="heading">
-          <ion-icon :icon="keyOutline" aria-hidden="true" />
-          <h1>{{ title }}</h1>
           <p>{{ subtitle }}</p>
         </section>
 
@@ -81,7 +86,7 @@
 
 <script setup lang="ts">
 import { IonButton, IonContent, IonIcon, IonInput, IonItem, IonPage, IonSpinner } from '@ionic/vue'
-import { keyOutline } from 'ionicons/icons'
+import { arrowBackOutline } from 'ionicons/icons'
 import { computed, onUnmounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { apiErrorMessage } from '@/services/api'
@@ -191,17 +196,14 @@ onUnmounted(() => window.clearInterval(timer))
 
 <style scoped>
 .reset-page { --background: var(--hris-bg); }
-.reset-shell { min-height: 100%; padding: max(20px, env(safe-area-inset-top)) 18px 22px; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
-.heading { text-align: center; }
-.heading ion-icon { width: 38px; height: 38px; padding: 11px; border-radius: 50%; background: rgba(56, 189, 248, .12); color: var(--hris-sky-blue); }
-.heading h1 { margin: 11px 0 0; color: var(--hris-text-light); font-size: 21px; font-weight: 800; }
-.heading p { margin: 6px auto 0; max-width: 310px; color: var(--hris-text-secondary); font-size: 12px; line-height: 1.45; }
-.reset-panel { padding: 16px; border-radius: var(--hris-radius-lg); background: var(--hris-card-bg); box-shadow: 0 18px 40px rgba(15, 23, 42, .08); }
-.field { --min-height: 46px; --background: var(--hris-input-bg); --color: var(--hris-text-dark); --border-radius: 11px; --padding-start: 12px; --inner-padding-end: 12px; margin-top: 10px; border: 1px solid var(--hris-input-border); border-radius: 11px; }
+.reset-shell { padding: 16px; display: flex; flex-direction: column; gap: 14px; max-width: 440px; margin: 0 auto; }
+.heading p { margin: 0; color: var(--hris-text-secondary); font-size: 14px; line-height: 1.5; }
+.reset-panel { padding: 18px; border: 1px solid var(--hris-border); border-radius: 14px; background: var(--hris-surface); box-shadow: var(--hris-shadow-sm); }
+.field { --min-height: 52px; --background: var(--hris-input-bg); --color: var(--hris-text-dark); --border-radius: 10px; --padding-start: 12px; --inner-padding-end: 12px; margin-top: 12px; border: 1px solid var(--hris-input-border); border-radius: 10px; }
 .field:first-child { margin-top: 0; }
-.feedback, .timer { margin: 11px 0 0; padding: 10px 12px; border-radius: 10px; background: #ecfdf5; color: #047857; font-size: 12px; line-height: 1.4; }
-.feedback.danger { background: #fef2f2; color: #b91c1c; }
-.timer { background: var(--hris-soft-surface); color: var(--hris-text-secondary); text-align: center; }
-.submit-button { margin-top: 14px; height: 42px; --border-radius: 10px; --background: var(--hris-primary-button-bg); --background-activated: var(--hris-primary-button-bg-active); font-size: 13px; font-weight: 800; }
-.link-button { display: block; width: 100%; margin-top: 12px; border: 0; background: transparent; color: var(--ion-color-primary); font-size: 12px; font-weight: 700; }
+.feedback, .timer { margin: 12px 0 0; padding: 10px 12px; border-radius: 8px; background: var(--hris-status-success-bg); color: var(--hris-status-success-text); font-size: 13px; line-height: 1.45; }
+.feedback.danger { background: var(--hris-status-danger-bg); color: var(--hris-status-danger-text); }
+.timer { background: var(--hris-soft-surface-2); color: var(--hris-text-secondary); text-align: center; font-weight: 600; }
+.submit-button { margin-top: 16px; min-height: 46px; --border-radius: 10px; --background: var(--hris-primary-button-bg); --background-activated: var(--hris-primary-button-bg-active); --box-shadow: none; font-size: 14px; font-weight: 600; text-transform: none; }
+.link-button { display: block; width: 100%; min-height: 44px; margin-top: 8px; border: 0; background: transparent; color: var(--ion-color-primary); font-size: 13px; font-weight: 600; cursor: pointer; }
 </style>

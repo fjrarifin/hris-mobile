@@ -66,8 +66,23 @@ const routes: Array<RouteRecordRaw> = [
     meta: { requiresAuth: true }
   },
   {
+    path: '/team-attendances',
+    component: () => import('@/views/TeamAttendancePage.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
     path: '/contracts',
     component: () => import('@/views/StaffContractsPage.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/payslips',
+    component: () => import('@/views/PayslipsPage.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/overtime-history',
+    component: () => import('@/views/OvertimeHistoryPage.vue'),
     meta: { requiresAuth: true }
   },
   {

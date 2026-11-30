@@ -1,30 +1,30 @@
 <template>
   <ion-page>
     <ion-content fullscreen class="request-page">
-      <ion-refresher slot="fixed" @ionRefresh="refresh"><ion-refresher-content /></ion-refresher>
+      <ion-refresher slot="fixed" @ionRefresh="refresh">
+        <ion-refresher-content />
+      </ion-refresher>
+
       <main class="request-shell">
         <header class="page-header">
           <button type="button" aria-label="Kembali" @click="router.back()">
             <ion-icon :icon="arrowBackOutline" />
           </button>
           <div>
-            <span>General Affairs</span>
             <h1>Work Order</h1>
           </div>
         </header>
 
-        <section class="wo-tabs">
+        <section class="segmented-control">
           <button
             type="button"
-            class="wo-tab-btn"
             :class="{ active: scope === 'all' }"
             @click="switchScope('all')"
           >
-            Semua Work Order
+            Semua WO
           </button>
           <button
             type="button"
-            class="wo-tab-btn"
             :class="{ active: scope === 'approvals' }"
             @click="switchScope('approvals')"
           >
@@ -32,8 +32,13 @@
           </button>
         </section>
 
-        <section class="form-card">
-          <div class="wo-toolbar">
+        <button v-if="canCreateWorkOrder" type="button" class="primary-cta-btn" @click="openCreateModal">
+          <ion-icon :icon="addOutline" />
+          <span>Buat Work Order</span>
+        </button>
+
+        <section class="wo-filter-panel">
+          <div class="wo-search-row">
             <input
               v-model.trim="filters.search"
               type="search"
@@ -41,312 +46,319 @@
               class="wo-search-input"
               @keyup.enter="load(1)"
             />
-            <select v-model="filters.status" class="wo-select" @change="load(1)">
-              <option value="">Semua Status</option>
-              <option value="WAITING_APPROVAL">Menunggu Persetujuan</option>
-              <option value="PENDING_GA">Menunggu Review GA</option>
-              <option value="RAB_PENDING">Menunggu Persetujuan RAB</option>
-              <option value="ON_PROGRESS">Sedang Dikerjakan</option>
-              <option value="REVIEW">Menunggu Review Pemohon</option>
-              <option value="DONE">Selesai</option>
-              <option value="REJECTED">Ditolak</option>
-            </select>
+            <button type="button" class="wo-search-btn" @click="load(1)">Cari</button>
           </div>
-          <div class="wo-actions-row">
-            <ion-button size="small" fill="outline" @click="load(1)">Cari</ion-button>
-            <ion-button v-if="canCreateWorkOrder" size="small" @click="openCreateModal">
-              + Buat Work Order
-            </ion-button>
-          </div>
+          <select v-model="filters.status" class="wo-select" @change="load(1)">
+            <option value="">Semua Status</option>
+            <option value="WAITING_APPROVAL">Menunggu Persetujuan</option>
+            <option value="PENDING_GA">Menunggu Review GA</option>
+            <option value="RAB_PENDING">Menunggu Persetujuan RAB</option>
+            <option value="ON_PROGRESS">Sedang Dikerjakan</option>
+            <option value="REVIEW">Menunggu Review Pemohon</option>
+            <option value="DONE">Selesai</option>
+            <option value="REJECTED">Ditolak</option>
+          </select>
         </section>
 
         <section class="history-section">
-          <h2>{{ scope === 'approvals' ? 'Daftar Approval Work Order' : 'Daftar Work Order' }} ({{ workOrders.total }})</h2>
+          <h2>{{ scope === 'approvals' ? 'Approval Work Order' : 'Daftar Work Order' }} ({{ workOrders.total }})</h2>
           <div v-if="loading" class="empty-card">Memuat Work Order...</div>
-          <article
-            v-for="item in workOrders.data"
-            :key="item.id"
-            class="history-card wo-card"
-            @click="openDetail(item.id)"
-          >
-            <div class="history-top">
-              <strong>{{ item.wo_number || `WO #${item.id}` }}</strong>
-              <span class="wo-pill" :class="statusPillClass(item.status)">
-                {{ statusLabel(item.status) }}
-              </span>
-            </div>
-            <p class="wo-area">{{ item.job_type }} • {{ item.area_name }}</p>
-            <p class="wo-meta">
-              <span v-if="item.requester_name">Pemohon: {{ item.requester_name }}</span>
-              <span v-if="item.target_date"> • Target: {{ requestDate(item.target_date) }}</span>
-            </p>
-          </article>
-          <div v-if="!loading && !workOrders.data.length" class="empty-card">
-            Belum ada data Work Order.
+          <div v-else-if="!workOrders.data.length" class="empty-card">Belum ada data Work Order.</div>
+          <div v-else class="grouped-list">
+            <article
+              v-for="item in workOrders.data"
+              :key="item.id"
+              class="grouped-list-item wo-card"
+              @click="openDetail(item.id)"
+            >
+              <div class="history-top">
+                <strong>{{ item.wo_number || `WO #${item.id}` }}</strong>
+                <span class="wo-pill" :class="statusPillClass(item.status)">
+                  {{ statusLabel(item.status) }}
+                </span>
+              </div>
+              <p class="wo-area">{{ item.job_type }} · {{ item.area_name }}</p>
+              <small class="wo-meta">
+                <span v-if="item.requester_name">{{ item.requester_name }}</span>
+                <span v-if="item.target_date"> · Target {{ requestDate(item.target_date) }}</span>
+              </small>
+            </article>
           </div>
 
           <div v-if="workOrders.last_page > 1" class="wo-pagination">
-            <ion-button
-              size="small"
-              fill="outline"
+            <button
+              type="button"
+              class="wo-page-btn"
               :disabled="workOrders.current_page <= 1 || loading"
               @click="load(workOrders.current_page - 1)"
             >
               Sebelumnya
-            </ion-button>
+            </button>
             <span class="wo-page-info">Hal {{ workOrders.current_page }} / {{ workOrders.last_page }}</span>
-            <ion-button
-              size="small"
-              fill="outline"
+            <button
+              type="button"
+              class="wo-page-btn"
               :disabled="workOrders.current_page >= workOrders.last_page || loading"
               @click="load(workOrders.current_page + 1)"
             >
               Berikutnya
-            </ion-button>
+            </button>
           </div>
         </section>
       </main>
 
       <!-- Modal Buat Work Order -->
-      <ion-modal :is-open="createModalOpen" @didDismiss="createModalOpen = false">
-        <ion-page>
-          <ion-content class="request-page">
-            <main class="request-shell">
-              <header class="page-header">
-                <button type="button" aria-label="Tutup" @click="createModalOpen = false">
-                  <ion-icon :icon="closeOutline" />
-                </button>
-                <div>
-                  <span>Pengajuan Baru</span>
-                  <h1>Buat Work Order</h1>
+      <ion-modal :is-open="createModalOpen" class="form-sheet-modal" @didDismiss="createModalOpen = false">
+        <div class="form-sheet-shell">
+          <header class="android-topbar">
+            <button type="button" class="android-topbar-back" aria-label="Tutup" @click="createModalOpen = false">
+              <ion-icon :icon="arrowBackOutline" />
+            </button>
+            <h1 class="android-topbar-title">Buat Work Order</h1>
+          </header>
+
+          <div class="form-sheet-body">
+            <section class="form-card">
+              <form class="request-form" @submit.prevent="submitNewWo">
+                <label>
+                  <span>Jenis Pekerjaan</span>
+                  <select v-model="newWo.job_type" required>
+                    <option value="WORK ORDER">WORK ORDER</option>
+                    <option value="PERBAIKAN">PERBAIKAN</option>
+                    <option value="PEMBUATAN">PEMBUATAN</option>
+                    <option value="PENGADAAN">PENGADAAN</option>
+                    <option value="LAINNYA">LAINNYA</option>
+                  </select>
+                </label>
+
+                <label>
+                  <span>Area / Lokasi (Master Unit)</span>
+                  <select v-model="newWo.area_name" required>
+                    <option disabled value="">Pilih Area / Lokasi</option>
+                    <option v-for="unit in masterUnits" :key="unit" :value="unit">{{ unit }}</option>
+                  </select>
+                </label>
+
+                <label>
+                  <span>Deskripsi Pekerjaan</span>
+                  <textarea
+                    v-model.trim="newWo.project_description"
+                    rows="3"
+                    placeholder="Jelaskan detail pekerjaan yang dibutuhkan..."
+                    required
+                  />
+                </label>
+
+                <label>
+                  <span>Target Tanggal (Opsional)</span>
+                  <input v-model="newWo.target_date" type="date" />
+                </label>
+
+                <label>
+                  <span>Catatan Tambahan (Opsional)</span>
+                  <textarea v-model.trim="newWo.notes" rows="2" placeholder="Catatan tambahan..." />
+                </label>
+
+                <label>
+                  <span>Foto Lampiran (Wajib 1-3 foto, maks 2 MB/foto)</span>
+                  <input type="file" accept="image/jpeg,image/png,image/webp" multiple @change="onPhotoSelected" />
+                </label>
+                <div v-if="photoItems.length" class="wo-chip-list">
+                  <span v-for="(p, idx) in photoItems" :key="idx" class="wo-chip">
+                    {{ p.name }}
+                    <button type="button" @click="removePhoto(idx)">×</button>
+                  </span>
                 </div>
-              </header>
 
-              <section class="form-card">
-                <form class="request-form" @submit.prevent="submitNewWo">
-                  <label>
-                    <span>Jenis Pekerjaan</span>
-                    <select v-model="newWo.job_type" required>
-                      <option value="WORK ORDER">WORK ORDER</option>
-                      <option value="PERBAIKAN">PERBAIKAN</option>
-                      <option value="PEMBUATAN">PEMBUATAN</option>
-                      <option value="PENGADAAN">PENGADAAN</option>
-                      <option value="LAINNYA">LAINNYA</option>
-                    </select>
-                  </label>
+                <label>
+                  <span>Dokumen Pendukung (Opsional, PDF/Gambar maks 5 MB)</span>
+                  <input type="file" accept="application/pdf,image/jpeg,image/png,image/webp" @change="onDocumentSelected" />
+                </label>
+                <div v-if="documentFileName" class="wo-chip-list">
+                  <span class="wo-chip">
+                    {{ documentFileName }}
+                    <button type="button" @click="removeDocument">×</button>
+                  </span>
+                </div>
 
-                  <label>
-                    <span>Area / Lokasi (Master Unit)</span>
-                    <select v-model="newWo.area_name" required>
-                      <option disabled value="">Pilih Area / Lokasi</option>
-                      <option v-for="unit in masterUnits" :key="unit" :value="unit">{{ unit }}</option>
-                    </select>
-                  </label>
-
-                  <label>
-                    <span>Deskripsi Pekerjaan</span>
-                    <textarea
-                      v-model.trim="newWo.project_description"
-                      rows="3"
-                      placeholder="Jelaskan detail pekerjaan yang dibutuhkan..."
-                      required
-                    />
-                  </label>
-
-                  <label>
-                    <span>Target Tanggal (Opsional)</span>
-                    <input v-model="newWo.target_date" type="date" />
-                  </label>
-
-                  <label>
-                    <span>Catatan Tambahan (Opsional)</span>
-                    <textarea v-model.trim="newWo.notes" rows="2" placeholder="Catatan tambahan..." />
-                  </label>
-
-                  <label>
-                    <span>Foto Lampiran (Wajib 1–3 foto, maks 2 MB/foto)</span>
-                    <input type="file" accept="image/jpeg,image/png,image/webp" multiple @change="onPhotoSelected" />
-                  </label>
-                  <div v-if="photoItems.length" class="wo-chip-list">
-                    <span v-for="(p, idx) in photoItems" :key="idx" class="wo-chip">
-                      {{ p.name }}
-                      <button type="button" @click="removePhoto(idx)">×</button>
-                    </span>
+                <div class="wo-approver-box">
+                  <span class="wo-field-label">Pilih Approver ({{ newWo.approver_ids.length }} dipilih)</span>
+                  <input
+                    v-model.trim="approverSearch"
+                    type="search"
+                    placeholder="Cari nama / NIK / jabatan approver..."
+                    class="wo-search-input"
+                  />
+                  <div class="wo-approver-list">
+                    <label v-for="u in filteredApprovers" :key="u.id" class="wo-approver-item">
+                      <input
+                        type="checkbox"
+                        :value="u.id"
+                        v-model="newWo.approver_ids"
+                      />
+                      <span>
+                        <strong>{{ u.name }}</strong>
+                        <small>{{ [u.nik, u.jabatan].filter(Boolean).join(' · ') }}</small>
+                      </span>
+                    </label>
+                    <div v-if="!filteredApprovers.length" class="wo-empty-small">Tidak ada approver ditemukan.</div>
                   </div>
+                </div>
 
-                  <label>
-                    <span>Dokumen Pendukung (Opsional, PDF/Gambar maks 5 MB)</span>
-                    <input type="file" accept="application/pdf,image/jpeg,image/png,image/webp" @change="onDocumentSelected" />
-                  </label>
-                  <div v-if="documentFileName" class="wo-chip-list">
-                    <span class="wo-chip">
-                      {{ documentFileName }}
-                      <button type="button" @click="removeDocument">×</button>
-                    </span>
-                  </div>
-
-                  <div class="wo-approver-box">
-                    <span class="wo-field-label">Pilih Approver (minimal 1)</span>
-                    <input
-                      v-model.trim="approverSearch"
-                      type="search"
-                      placeholder="Cari nama / NIK / jabatan approver..."
-                      class="wo-search-input"
-                    />
-                    <div class="wo-approver-list">
-                      <label v-for="u in filteredApprovers" :key="u.id" class="wo-approver-item">
-                        <input
-                          type="checkbox"
-                          :value="u.id"
-                          v-model="newWo.approver_ids"
-                        />
-                        <span>
-                          <strong>{{ u.name }}</strong>
-                          <small>{{ [u.nik, u.jabatan].filter(Boolean).join(' • ') }}</small>
-                        </span>
-                      </label>
-                      <div v-if="!filteredApprovers.length" class="wo-empty-small">Tidak ada approver ditemukan.</div>
-                    </div>
-                  </div>
-
-                  <ion-button type="submit" expand="block" :disabled="busy">
-                    {{ busy ? 'Mengirim...' : 'Kirim Pengajuan Work Order' }}
-                  </ion-button>
-                </form>
-              </section>
-            </main>
-          </ion-content>
-        </ion-page>
+                <ion-button type="submit" expand="block" :disabled="busy">
+                  {{ busy ? 'Mengirim...' : 'Kirim Pengajuan Work Order' }}
+                </ion-button>
+              </form>
+            </section>
+          </div>
+        </div>
       </ion-modal>
 
       <!-- Modal Detail Work Order -->
-      <ion-modal :is-open="detailModalOpen" @didDismiss="closeDetailModal">
-        <ion-page>
-          <ion-content class="request-page">
-            <main class="request-shell">
-              <header class="page-header">
-                <button type="button" aria-label="Tutup" @click="closeDetailModal">
-                  <ion-icon :icon="closeOutline" />
-                </button>
-                <div>
-                  <span>Detail Work Order</span>
-                  <h1>{{ detail?.work_order?.wo_number || (activeDetailId ? `WO #${activeDetailId}` : 'Detail') }}</h1>
+      <ion-modal :is-open="detailModalOpen" class="form-sheet-modal" @didDismiss="closeDetailModal">
+        <div class="form-sheet-shell">
+          <header class="android-topbar">
+            <button type="button" class="android-topbar-back" aria-label="Tutup" @click="closeDetailModal">
+              <ion-icon :icon="arrowBackOutline" />
+            </button>
+            <h1 class="android-topbar-title">{{ detail?.work_order?.wo_number || (activeDetailId ? `WO #${activeDetailId}` : 'Detail') }}</h1>
+          </header>
+
+          <div class="form-sheet-body wo-detail-stack">
+            <div v-if="detailLoading" class="empty-card">Memuat detail Work Order...</div>
+
+            <template v-else-if="detail?.work_order">
+              <section class="form-card wo-detail-card">
+                <div class="history-top">
+                  <strong>{{ detail.work_order.job_type }} · {{ detail.work_order.area_name }}</strong>
+                  <span class="wo-pill" :class="statusPillClass(detail.work_order.status)">
+                    {{ statusLabel(detail.work_order.status) }}
+                  </span>
                 </div>
-              </header>
+                <p class="wo-desc">{{ detail.work_order.project_description }}</p>
 
-              <div v-if="detailLoading" class="empty-card">Memuat detail Work Order...</div>
+                <div class="wo-detail-list">
+                  <div v-if="detail.work_order.requester_name" class="wo-detail-row">
+                    <span>Pemohon</span>
+                    <strong>{{ detail.work_order.requester_name }}</strong>
+                  </div>
+                  <div v-if="detail.work_order.target_date" class="wo-detail-row">
+                    <span>Target</span>
+                    <strong>{{ requestDate(detail.work_order.target_date) }}</strong>
+                  </div>
+                  <div v-if="detail.work_order.technician_name" class="wo-detail-row">
+                    <span>Teknisi</span>
+                    <strong>{{ detail.work_order.technician_name }}</strong>
+                  </div>
+                  <div v-if="detail.work_order.rab_total" class="wo-detail-row">
+                    <span>Total RAB</span>
+                    <strong>Rp {{ formatRp(detail.work_order.rab_total) }}</strong>
+                  </div>
+                  <div v-if="detail.work_order.notes" class="wo-detail-row">
+                    <span>Catatan</span>
+                    <strong>{{ detail.work_order.notes }}</strong>
+                  </div>
+                </div>
 
-              <template v-else-if="detail?.work_order">
-                <section class="form-card wo-detail-card">
-                  <div class="history-top">
-                    <strong>{{ detail.work_order.job_type }} • {{ detail.work_order.area_name }}</strong>
-                    <span class="wo-pill" :class="statusPillClass(detail.work_order.status)">
-                      {{ statusLabel(detail.work_order.status) }}
+                <div v-if="detailAttachmentButtons.length" class="wo-attach-row">
+                  <button
+                    v-for="att in detailAttachmentButtons"
+                    :key="att.key"
+                    type="button"
+                    class="wo-attach-btn"
+                    @click="openAttachment(att.type, att.index)"
+                  >
+                    {{ att.label }}
+                  </button>
+                </div>
+              </section>
+
+              <!-- Aksi Approval -->
+              <section v-if="detail.my_pending_stage" class="form-card">
+                <h2>Keputusan Persetujuan ({{ detail.my_pending_stage === 'rab' ? 'RAB' : 'Pengajuan Awal' }})</h2>
+                <div class="request-form">
+                  <label>
+                    <span>Catatan / Komentar (Wajib jika menolak)</span>
+                    <textarea v-model.trim="approvalComment" rows="2" placeholder="Tulis komentar persetujuan atau alasan penolakan..." />
+                  </label>
+                  <div class="wo-decision-grid">
+                    <button type="button" class="wo-btn-danger" :disabled="busy" @click="submitDecision('reject')">
+                      Tolak
+                    </button>
+                    <button type="button" class="wo-btn-success" :disabled="busy" @click="submitDecision('approve')">
+                      Setujui
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Aksi Review Pemohon -->
+              <section v-if="detail.can_review || detail.work_order.status === 'REVIEW'" class="form-card">
+                <h2>Review Hasil Pekerjaan</h2>
+                <div v-if="!showRevisionForm" class="wo-decision-grid">
+                  <button type="button" class="wo-btn-warn" :disabled="busy" @click="showRevisionForm = true">
+                    Minta Revisi
+                  </button>
+                  <button type="button" class="wo-btn-success" :disabled="busy" @click="submitReview('done')">
+                    Konfirmasi Selesai
+                  </button>
+                </div>
+                <div v-else class="request-form">
+                  <label>
+                    <span>Catatan Revisi (Wajib)</span>
+                    <textarea v-model.trim="reviewNotes" rows="2" placeholder="Jelaskan bagian yang perlu diperbaiki..." />
+                  </label>
+                  <label>
+                    <span>Foto Revisi (Wajib 1-3 foto)</span>
+                    <input type="file" accept="image/jpeg,image/png,image/webp" multiple @change="onRevisionPhotoSelected" />
+                  </label>
+                  <div v-if="revisionPhotoItems.length" class="wo-chip-list">
+                    <span v-for="(p, idx) in revisionPhotoItems" :key="idx" class="wo-chip">
+                      {{ p.name }}
+                      <button type="button" @click="revisionPhotoItems.splice(idx, 1)">×</button>
                     </span>
                   </div>
-                  <p class="wo-desc">{{ detail.work_order.project_description }}</p>
-                  <div class="wo-detail-grid">
-                    <p v-if="detail.work_order.requester_name"><strong>Pemohon:</strong> {{ detail.work_order.requester_name }}</p>
-                    <p v-if="detail.work_order.target_date"><strong>Target:</strong> {{ requestDate(detail.work_order.target_date) }}</p>
-                    <p v-if="detail.work_order.technician_name"><strong>Teknisi:</strong> {{ detail.work_order.technician_name }}</p>
-                    <p v-if="detail.work_order.rab_total"><strong>Total RAB:</strong> Rp {{ formatRp(detail.work_order.rab_total) }}</p>
-                    <p v-if="detail.work_order.notes"><strong>Catatan:</strong> {{ detail.work_order.notes }}</p>
+                  <div class="wo-decision-grid">
+                    <button type="button" class="wo-page-btn" :disabled="busy" @click="showRevisionForm = false">
+                      Batal
+                    </button>
+                    <button type="button" class="wo-btn-warn" :disabled="busy" @click="submitReview('revision')">
+                      Kirim Revisi
+                    </button>
                   </div>
+                </div>
+              </section>
 
-                  <div v-if="detailAttachmentButtons.length" class="wo-attach-row">
-                    <ion-button
-                      v-for="att in detailAttachmentButtons"
-                      :key="att.key"
-                      size="small"
-                      fill="outline"
-                      @click="openAttachment(att.type, att.index)"
-                    >
-                      {{ att.label }}
-                    </ion-button>
-                  </div>
-                </section>
-
-                <!-- Aksi Approval -->
-                <section v-if="detail.my_pending_stage" class="form-card">
-                  <h2>Keputusan Persetujuan ({{ detail.my_pending_stage === 'rab' ? 'RAB' : 'Pengajuan Awal' }})</h2>
-                  <div class="request-form">
-                    <label>
-                      <span>Catatan / Komentar (Wajib jika menolak)</span>
-                      <textarea v-model.trim="approvalComment" rows="2" placeholder="Tulis komentar persetujuan atau alasan penolakan..." />
-                    </label>
-                    <div class="wo-actions-row">
-                      <ion-button color="success" :disabled="busy" @click="submitDecision('approve')">
-                        Setujui
-                      </ion-button>
-                      <ion-button color="danger" fill="outline" :disabled="busy" @click="submitDecision('reject')">
-                        Tolak
-                      </ion-button>
-                    </div>
-                  </div>
-                </section>
-
-                <!-- Aksi Review Pemohon -->
-                <section v-if="detail.can_review || detail.work_order.status === 'REVIEW'" class="form-card">
-                  <h2>Review Hasil Pekerjaan</h2>
-                  <div v-if="!showRevisionForm" class="wo-actions-row">
-                    <ion-button color="success" :disabled="busy" @click="submitReview('done')">
-                      Konfirmasi Selesai (Done)
-                    </ion-button>
-                    <ion-button color="warning" fill="outline" :disabled="busy" @click="showRevisionForm = true">
-                      Minta Revisi
-                    </ion-button>
-                  </div>
-                  <div v-else class="request-form">
-                    <label>
-                      <span>Catatan Revisi (Wajib)</span>
-                      <textarea v-model.trim="reviewNotes" rows="2" placeholder="Jelaskan bagian yang perlu diperbaiki..." />
-                    </label>
-                    <label>
-                      <span>Foto Revisi (Wajib 1–3 foto)</span>
-                      <input type="file" accept="image/jpeg,image/png,image/webp" multiple @change="onRevisionPhotoSelected" />
-                    </label>
-                    <div v-if="revisionPhotoItems.length" class="wo-chip-list">
-                      <span v-for="(p, idx) in revisionPhotoItems" :key="idx" class="wo-chip">
-                        {{ p.name }}
-                        <button type="button" @click="revisionPhotoItems.splice(idx, 1)">×</button>
-                      </span>
-                    </div>
-                    <div class="wo-actions-row">
-                      <ion-button color="warning" :disabled="busy" @click="submitReview('revision')">
-                        Kirim Permintaan Revisi
-                      </ion-button>
-                      <ion-button fill="outline" :disabled="busy" @click="showRevisionForm = false">
-                        Batal
-                      </ion-button>
-                    </div>
-                  </div>
-                </section>
-
-                <!-- Daftar Approval -->
-                <section v-if="detail.approvals?.length" class="history-section">
-                  <h2>Daftar Persetujuan</h2>
-                  <article v-for="app in detail.approvals" :key="app.id" class="history-card">
+              <!-- Daftar Approval -->
+              <section v-if="detail.approvals?.length" class="history-section">
+                <h2>Daftar Persetujuan</h2>
+                <div class="grouped-list">
+                  <article v-for="app in detail.approvals" :key="app.id" class="grouped-list-item">
                     <div class="history-top">
                       <strong>{{ app.approver_name || '-' }}</strong>
                       <span class="wo-pill" :class="approvalPillClass(app.status)">
                         {{ approvalStatusLabel(app.status) }}
                       </span>
                     </div>
-                    <p>{{ app.stage === 'rab' ? 'Approval RAB' : 'Approval Awal' }}{{ app.approver_jabatan ? ` • ${app.approver_jabatan}` : '' }}</p>
-                    <p v-if="app.comment" style="font-style: italic;">"{{ app.comment }}"</p>
+                    <p>{{ app.stage === 'rab' ? 'Approval RAB' : 'Approval Awal' }}{{ app.approver_jabatan ? ` · ${app.approver_jabatan}` : '' }}</p>
+                    <small v-if="app.comment" style="font-style: italic;">"{{ app.comment }}"</small>
                   </article>
-                </section>
+                </div>
+              </section>
 
-                <!-- Batalkan WO -->
-                <section v-if="detail.can_cancel" class="form-card">
-                  <ion-button color="danger" fill="outline" expand="block" :disabled="busy" @click="handleCancel(detail.work_order.id)">
-                    Batalkan & Hapus Work Order
-                  </ion-button>
-                </section>
-              </template>
-            </main>
-          </ion-content>
-        </ion-page>
+              <!-- Batalkan WO -->
+              <button
+                v-if="detail.can_cancel"
+                type="button"
+                class="wo-btn-danger wo-btn-full"
+                :disabled="busy"
+                @click="handleCancel(detail.work_order.id)"
+              >
+                Batalkan & Hapus Work Order
+              </button>
+            </template>
+          </div>
+        </div>
       </ion-modal>
     </ion-content>
   </ion-page>
@@ -355,7 +367,7 @@
 <script setup lang="ts">
 import { IonButton, IonContent, IonIcon, IonModal, IonPage, IonRefresher, IonRefresherContent } from '@ionic/vue'
 import type { RefresherCustomEvent } from '@ionic/vue'
-import { arrowBackOutline, closeOutline } from 'ionicons/icons'
+import { addOutline, arrowBackOutline } from 'ionicons/icons'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { showAppAlert } from '@/services/alerts'
@@ -762,171 +774,318 @@ onMounted(() => void load(1))
 
 <style scoped src="./request-page.css"></style>
 <style scoped>
-.wo-tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+.wo-filter-panel {
+  display: flex;
+  flex-direction: column;
   gap: 8px;
 }
-.wo-tab-btn {
-  padding: 10px 12px;
-  border-radius: 12px;
-  border: 1px solid rgba(148, 163, 184, 0.28);
-  background: transparent;
-  font-weight: 600;
-  font-size: 0.85rem;
-  color: inherit;
-}
-.wo-tab-btn.active {
-  background: var(--ion-color-primary, #2563eb);
-  color: #fff;
-  border-color: transparent;
-}
-.wo-toolbar {
-  display: grid;
+
+.wo-search-row {
+  display: flex;
   gap: 8px;
 }
+
 .wo-search-input,
 .wo-select {
   width: 100%;
+  min-height: 44px;
   padding: 10px 12px;
   border-radius: 10px;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  background: transparent;
-  color: inherit;
-  font-size: 0.88rem;
+  border: 1px solid var(--hris-input-border);
+  background: var(--hris-input-bg);
+  color: var(--hris-text-dark);
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
 }
-.wo-actions-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 10px;
+
+.wo-search-row .wo-search-input {
+  flex: 1;
+  min-width: 0;
 }
+
+.wo-search-btn {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--hris-border);
+  border-radius: 10px;
+  background: var(--hris-surface);
+  color: var(--ion-color-primary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .wo-card {
   cursor: pointer;
 }
+
+.wo-card:active {
+  background: var(--hris-surface-subtle);
+}
+
 .wo-area {
-  font-size: 0.8rem;
-  font-weight: 600;
-  opacity: 0.85;
-  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--hris-text-secondary);
 }
+
 .wo-desc {
-  font-size: 0.86rem;
-  margin-top: 4px;
+  margin: 10px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--hris-text-dark);
 }
+
 .wo-meta {
-  font-size: 0.76rem;
-  opacity: 0.7;
-  margin-top: 6px;
+  font-size: 12px;
+  color: var(--hris-text-muted);
 }
+
 .wo-pagination {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 12px;
+  gap: 8px;
+  margin-top: 8px;
 }
+
+.wo-page-btn {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--hris-border);
+  border-radius: 8px;
+  background: var(--hris-surface);
+  color: var(--hris-text-dark);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.wo-page-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .wo-page-info {
-  font-size: 0.8rem;
-  opacity: 0.8;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--hris-text-muted);
 }
+
 .wo-chip-list {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
 }
+
 .wo-chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  background: rgba(59, 130, 246, 0.14);
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--hris-primary-soft);
+  color: var(--hris-primary-text);
 }
+
 .wo-chip button {
   background: none;
   border: none;
   color: inherit;
+  font-size: 15px;
   font-weight: 700;
   cursor: pointer;
 }
+
 .wo-approver-box {
   display: grid;
   gap: 8px;
 }
+
 .wo-field-label {
-  font-size: 0.82rem;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--hris-text-secondary);
+}
+
+.wo-approver-list {
+  max-height: 200px;
+  overflow-y: auto;
+  border: 1px solid var(--hris-border);
+  border-radius: 10px;
+  background: var(--hris-surface-subtle);
+  display: flex;
+  flex-direction: column;
+}
+
+.wo-approver-item {
+  display: flex !important;
+  align-items: center;
+  gap: 10px !important;
+  min-height: 48px;
+  padding: 10px 12px;
+  cursor: pointer;
+}
+
+.wo-approver-item + .wo-approver-item {
+  border-top: 1px solid var(--hris-border);
+}
+
+.wo-approver-item span {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.wo-approver-item strong {
+  color: var(--hris-text-dark);
+  font-size: 14px;
   font-weight: 600;
 }
-.wo-approver-list {
-  max-height: 180px;
-  overflow-y: auto;
-  border: 1px solid rgba(148, 163, 184, 0.28);
-  border-radius: 10px;
-  padding: 6px;
-  display: grid;
-  gap: 6px;
-}
-.wo-approver-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px;
-  border-radius: 8px;
-  font-size: 0.82rem;
-}
+
 .wo-approver-item small {
   display: block;
-  opacity: 0.7;
-  font-size: 0.72rem;
+  color: var(--hris-text-muted);
+  font-size: 12px;
 }
+
 .wo-empty-small {
   text-align: center;
-  font-size: 0.78rem;
-  opacity: 0.7;
-  padding: 10px;
+  font-size: 12px;
+  color: var(--hris-text-muted);
+  padding: 16px;
 }
-.wo-detail-grid {
-  display: grid;
-  gap: 4px;
-  margin-top: 10px;
-  font-size: 0.82rem;
+
+.wo-detail-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
+
+.wo-detail-list {
+  margin-top: 14px;
+  border-top: 1px solid var(--hris-border);
+  display: flex;
+  flex-direction: column;
+}
+
+.wo-detail-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--hris-border);
+  font-size: 13px;
+}
+
+.wo-detail-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.wo-detail-row span {
+  color: var(--hris-text-muted);
+  flex-shrink: 0;
+}
+
+.wo-detail-row strong {
+  color: var(--hris-text-dark);
+  font-weight: 600;
+  text-align: right;
+}
+
 .wo-attach-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 12px;
+  gap: 8px;
+  margin-top: 14px;
 }
+
+.wo-attach-btn {
+  min-height: 38px;
+  padding: 6px 12px;
+  border: 1px solid var(--hris-primary-soft-border);
+  border-radius: 8px;
+  background: var(--hris-primary-soft);
+  color: var(--hris-primary-text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.wo-decision-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.wo-btn-success,
+.wo-btn-danger,
+.wo-btn-warn {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.wo-btn-success {
+  border: 1px solid rgba(21, 128, 61, 0.25);
+  background: var(--hris-status-success-bg);
+  color: var(--hris-status-success-text);
+}
+
+.wo-btn-danger {
+  border: 1px solid rgba(220, 38, 38, 0.25);
+  background: var(--hris-status-danger-bg);
+  color: var(--hris-status-danger-text);
+}
+
+.wo-btn-warn {
+  border: 1px solid rgba(180, 83, 9, 0.25);
+  background: var(--hris-status-warning-bg);
+  color: var(--hris-status-warning-text);
+}
+
+.wo-btn-full {
+  width: 100%;
+}
+
 .wo-pill {
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  padding: 5px 9px;
-  border-radius: 8px;
-  border: 1px solid transparent;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 0;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.2;
 }
+
 .wo-pill-ok {
-  background: rgba(16, 185, 129, 0.14);
-  color: #059669;
-  border-color: rgba(16, 185, 129, 0.35);
+  background: var(--hris-status-success-bg);
+  color: var(--hris-status-success-text);
 }
+
 .wo-pill-info {
-  background: rgba(37, 99, 235, 0.14);
-  color: #2563eb;
-  border-color: rgba(37, 99, 235, 0.35);
+  background: var(--hris-primary-soft);
+  color: var(--hris-primary-text);
 }
+
 .wo-pill-warn {
-  background: rgba(245, 158, 11, 0.16);
-  color: #b45309;
-  border-color: rgba(245, 158, 11, 0.35);
+  background: var(--hris-status-warning-bg);
+  color: var(--hris-status-warning-text);
 }
+
 .wo-pill-err {
-  background: rgba(239, 68, 68, 0.14);
-  color: #dc2626;
-  border-color: rgba(239, 68, 68, 0.35);
+  background: var(--hris-status-danger-bg);
+  color: var(--hris-status-danger-text);
 }
 </style>

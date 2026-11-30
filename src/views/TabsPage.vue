@@ -4,30 +4,26 @@
       <ion-router-outlet></ion-router-outlet>
 
       <ion-tab-bar slot="bottom" class="custom-tab-bar">
-        <!-- FAB di tengah tab bar -->
-        <div class="fab-container" @click="openSelfAttendance">
-          <div class="qris-fab">
-            <ion-icon :icon="cameraOutline" />
-          </div>
-        </div>
-
         <ion-tab-button tab="home" href="/tabs/home" class="tab-btn">
           <ion-icon :icon="homeOutline" />
-          <!-- <ion-label>Beranda</ion-label> -->
+          <ion-label>Beranda</ion-label>
         </ion-tab-button>
 
         <ion-tab-button tab="attendance" href="/tabs/attendance" class="tab-btn">
           <ion-icon :icon="fingerPrintOutline" />
-          <!-- <ion-label>Absensi</ion-label> -->
+          <ion-label>Absensi</ion-label>
         </ion-tab-button>
 
-        <!-- Placeholder kosong di tengah -->
-        <ion-tab-button class="tab-btn tab-placeholder" disabled>
-        </ion-tab-button>
+        <button type="button" class="center-attendance-tab" aria-label="Absen sekarang" @click="openSelfAttendance">
+          <span class="center-attendance-btn">
+            <ion-icon :icon="cameraOutline" />
+          </span>
+          <span class="center-attendance-label">Absen</span>
+        </button>
 
         <ion-tab-button tab="nova" href="/tabs/nova" class="tab-btn">
-          <ion-icon :icon="sparklesOutline" />
-          <!-- <ion-label>Nova AI</ion-label> -->
+          <ion-icon :icon="chatbubbleEllipsesOutline" />
+          <ion-label>Nova</ion-label>
         </ion-tab-button>
 
         <ion-tab-button tab="profile" href="/tabs/profile" class="tab-btn" @click="openOwnProfile">
@@ -35,7 +31,7 @@
             <SecureImage v-if="profilePhoto" :src="profilePhoto" alt="Foto profil" />
             <span v-else class="tab-profile-initials">{{ profileInitials }}</span>
           </span>
-          <!-- <ion-label>Profil</ion-label> -->
+          <ion-label>Profil</ion-label>
         </ion-tab-button>
       </ion-tab-bar>
     </ion-tabs>
@@ -50,7 +46,7 @@
 
         <!-- Camera Area (Active State) -->
         <div v-if="!attendanceSuccess" class="qr-scanner-area">
-          <video v-show="cameraActive" ref="videoRef" autoplay playsinline class="camera-feed" />
+          <video v-show="cameraActive" ref="videoRef" autoplay playsinline muted class="camera-feed" />
           <canvas ref="canvasRef" style="display:none" />
 
           <!-- Face scanner oval overlay -->
@@ -149,6 +145,7 @@
 <script setup lang="ts">
 import {
   IonIcon,
+  IonLabel,
   IonModal,
   IonPage,
   IonRouterOutlet,
@@ -157,7 +154,7 @@ import {
   IonTabs,
 } from '@ionic/vue'
 import {
-  sparklesOutline,
+  chatbubbleEllipsesOutline,
   fingerPrintOutline,
   homeOutline,
   cameraOutline,
@@ -215,9 +212,15 @@ const profileInitials = computed(() =>
 let clockInterval: any = null
 
 function openOwnProfile() {
-  if (route.path === '/tabs/profile' && route.query.nik) {
-    void router.replace({ path: '/tabs/profile' })
+  const resetToOwnProfile = () => {
+    if (route.path === '/tabs/profile' && route.query.nik) {
+      void router.replace({ path: '/tabs/profile', query: {} })
+    }
   }
+
+  resetToOwnProfile()
+  window.setTimeout(resetToOwnProfile, 50)
+  window.dispatchEvent(new CustomEvent('open-own-profile'))
 }
 
 function startClock() {
@@ -528,85 +531,86 @@ async function takeSelfieAndAbsen() {
 </script>
 
 <style scoped>
-/* ─── Tab Bar ── */
+/* Android Bottom Navigation Bar */
 .custom-tab-bar {
-  --background: var(--hris-card-bg);
+  --background: var(--hris-surface);
   --border: 1px solid var(--hris-border);
-  height: 48px;
-  box-shadow: 0 -8px 30px rgba(15, 23, 42, 0.08);
+  height: calc(64px + env(safe-area-inset-bottom));
+  padding-top: 4px;
+  padding-bottom: env(safe-area-inset-bottom);
+  box-shadow: 0 -1px 3px rgba(15, 23, 42, 0.05);
   position: relative;
   overflow: visible !important;
   contain: none !important;
 }
 
 .tab-btn {
-  --color: var(--hris-text-secondary);
+  --color: var(--hris-text-muted);
   --color-selected: var(--ion-color-primary);
+  --padding-start: 2px;
+  --padding-end: 2px;
 }
 
-/* ─── Center FAB Button ── */
-.qris-tab {
-  --color: transparent;
-  --color-selected: transparent;
-  --ripple-color: transparent;
-  overflow: visible;
+.tab-btn ion-label {
+  font-size: 11px;
+  font-weight: 600;
+  margin-top: 2px;
 }
 
-.fab-container {
-  position: absolute;
-  left: 50%;
-  top: 5px;
-  transform: translate(-50%, -50%);
-  z-index: 10;
-  pointer-events: auto;
-}
-
-.qris-fab {
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--ion-color-primary), var(--ion-color-primary-shade));
-  border: 3px solid #0B0F1E;
-  box-shadow: 0 -2px 16px rgba(37, 99, 235, 0.45), 0 4px 14px rgba(37, 99, 235, 0.28);
+.center-attendance-tab {
+  position: relative;
+  flex: 1;
+  max-width: 84px;
   display: flex;
   flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 4px 6px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.center-attendance-btn {
+  position: absolute;
+  top: -18px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--ion-color-primary);
+  border: 3px solid var(--hris-surface);
+  box-shadow: 0 3px 10px rgba(29, 78, 216, 0.28);
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
-  gap: 1px;
+  color: #FFFFFF;
 }
 
-.qris-fab ion-icon { font-size: 30px; }
-.qris-label { font-size: 7.5px; font-weight: 800; letter-spacing: 0.5px; }
-
-.tab-placeholder {
-  pointer-events: none;
-  opacity: 0;
+.center-attendance-tab:active .center-attendance-btn {
+  background: var(--ion-color-primary-shade);
+  transform: scale(0.96);
 }
 
-.tab-guide-label {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  line-height: 1;
-  font-size: 10px;
+.center-attendance-btn ion-icon {
+  font-size: 22px;
 }
 
-.tab-guide-label small {
-  font-size: 9px;
-  font-weight: 700;
+.center-attendance-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ion-color-primary);
+  line-height: 1.2;
 }
 
-/* ─── Modal ────────────────────────────────────────── */
 .tab-profile-avatar {
-  width: 32px;
-  height: 32px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--hris-soft-surface);
+  background: var(--hris-primary-soft);
   border: 1px solid var(--hris-border);
   margin-bottom: 2px;
 }
@@ -618,22 +622,23 @@ async function takeSelfieAndAbsen() {
 }
 
 .tab-profile-initials {
-  font-size: 9px;
-  font-weight: 800;
-  color: var(--hris-text-dark);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--hris-primary-text);
 }
 
+/* Self Attendance Modal */
 .qr-modal {
-  --height: 90%;
-  --border-radius: 24px 24px 0 0;
+  --height: 92%;
+  --border-radius: 20px 20px 0 0;
 }
 
 .qr-modal-content {
-  background: var(--hris-card-bg);
+  background: var(--hris-surface);
   height: 100%;
   display: flex;
   flex-direction: column;
-  padding: 18px 16px;
+  padding: 16px;
   color: var(--hris-text-dark);
 }
 
@@ -641,24 +646,25 @@ async function takeSelfieAndAbsen() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 18px;
+  margin-bottom: 14px;
 }
 
 .qr-modal-header h2 {
   margin: 0;
   font-size: 18px;
   font-weight: 700;
+  color: var(--hris-text-dark);
 }
 
 .close-btn {
-  background: rgba(15, 23, 42, .12);
-  border: none;
+  background: var(--hris-soft-surface-2);
+  border: 1px solid var(--hris-border);
   color: var(--hris-text-dark);
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   cursor: pointer;
-  font-size: 14px;
+  font-size: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -666,10 +672,10 @@ async function takeSelfieAndAbsen() {
 
 .qr-scanner-area {
   flex: 1;
-  border-radius: 16px;
+  border-radius: 14px;
   overflow: hidden;
   position: relative;
-  background: #000;
+  background: #0F172A;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -679,20 +685,22 @@ async function takeSelfieAndAbsen() {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: scaleX(-1); /* Mirror camera feed for user-friendly preview */
+  transform: scaleX(-1);
 }
 
 .camera-loading,
 .camera-error {
   text-align: center;
-  color: #94A3B8;
+  padding: 16px;
+  color: #CBD5E1;
+  font-size: 13px;
 }
 
 .spinner {
-  width: 40px;
-  height: 40px;
-  border: 3px solid #334155;
-  border-top-color: #3B82F6;
+  width: 36px;
+  height: 36px;
+  border: 3px solid rgba(255, 255, 255, 0.2);
+  border-top-color: #FFFFFF;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
   margin: 0 auto 12px;
@@ -704,17 +712,16 @@ async function takeSelfieAndAbsen() {
 
 .retry-btn {
   margin-top: 12px;
-  background: #2563EB;
-  color: #fff;
+  background: var(--ion-color-primary);
+  color: #FFFFFF;
   border: none;
   border-radius: 8px;
-  padding: 8px 18px;
+  padding: 10px 18px;
   cursor: pointer;
   font-size: 13px;
   font-weight: 600;
 }
 
-/* ─── Selfie Scan Overlay ───────────────────────────── */
 .scan-overlay {
   position: absolute;
   inset: 0;
@@ -726,9 +733,9 @@ async function takeSelfieAndAbsen() {
 }
 
 .face-guide {
-  width: 230px;
-  height: 230px;
-  border: 4px dashed rgba(59, 130, 246, 0.6);
+  width: 220px;
+  height: 220px;
+  border: 3px dashed rgba(255, 255, 255, 0.75);
   border-radius: 50%;
   position: relative;
   display: flex;
@@ -738,96 +745,83 @@ async function takeSelfieAndAbsen() {
 
 .pulse-ring {
   position: absolute;
-  width: 100%;
-  height: 100%;
-  border: 4px solid #3B82F6;
+  inset: -4px;
+  border: 2px solid rgba(255, 255, 255, 0.55);
   border-radius: 50%;
-  opacity: 0;
-  animation: radar-pulse 2s ease-out infinite;
-}
-
-@keyframes radar-pulse {
-  0% {
-    transform: scale(0.95);
-    opacity: 0.8;
-  }
-  100% {
-    transform: scale(1.2);
-    opacity: 0;
-  }
 }
 
 .scan-hint {
-  margin-top: 24px;
+  margin-top: 20px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.65);
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.7);
-  font-weight: 600;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+  color: #FFFFFF;
+  font-weight: 500;
 }
 
-/* ─── Success View ──────────────────────────────────── */
+/* Success View */
 .success-attendance-view {
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 10px 0;
+  padding: 12px 0;
   text-align: center;
 }
 
 .success-header {
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 }
 
 .success-icon-wrap {
-  width: 64px;
-  height: 64px;
-  background: rgba(16, 185, 129, 0.15);
+  width: 56px;
+  height: 56px;
+  background: var(--hris-status-success-bg);
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 0 auto 12px;
+  margin: 0 auto 10px;
 }
 
 .success-icon {
-  font-size: 48px;
-  color: #10B981;
+  font-size: 36px;
+  color: var(--hris-status-success-text);
 }
 
 .success-header h3 {
   margin: 0;
-  font-size: 21px;
-  font-weight: 800;
-  color: #fff;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--hris-text-dark);
 }
 
 .success-header p {
   margin: 4px 0 0;
-  font-size: 14px;
-  color: #10B981;
-  font-weight: 700;
+  font-size: 13px;
+  color: var(--hris-status-success-text);
+  font-weight: 600;
 }
 
 .success-card {
-  background: #1E293B;
-  border-radius: 16px;
+  background: var(--hris-surface-subtle);
+  border: 1px solid var(--hris-border);
+  border-radius: 14px;
   padding: 16px;
   width: 100%;
-  max-width: 290px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+  max-width: 320px;
   margin-bottom: 12px;
 }
 
 .selfie-preview-wrap {
-  width: 120px;
-  height: 120px;
+  width: 104px;
+  height: 104px;
   border-radius: 50%;
   overflow: hidden;
-  margin: 0 auto 16px;
-  border: 3px solid #3B82F6;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+  margin: 0 auto 14px;
+  border: 2px solid var(--ion-color-primary);
 }
 
 .selfie-preview {
@@ -840,24 +834,26 @@ async function takeSelfieAndAbsen() {
   display: grid;
   gap: 10px;
   text-align: left;
-  border-top: 1px solid #334155;
+  border-top: 1px solid var(--hris-border);
   padding-top: 12px;
 }
 
 .detail-row {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  font-size: 12px;
+  gap: 8px;
+  font-size: 13px;
 }
 
 .detail-label {
-  color: #94A3B8;
-  font-weight: 600;
+  color: var(--hris-text-muted);
+  font-weight: 500;
 }
 
 .detail-val {
-  color: #F1F5F9;
-  font-weight: 700;
+  color: var(--hris-text-dark);
+  font-weight: 600;
   text-align: right;
 }
 
@@ -865,57 +861,64 @@ async function takeSelfieAndAbsen() {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 74px;
-  padding: 6px 10px;
-  border-radius: 999px;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .status-chip.arrival {
-  background: rgba(34, 197, 94, 0.18);
-  color: #86efac;
+  background: var(--hris-status-success-bg);
+  color: var(--hris-status-success-text);
 }
 
 .status-chip.departure {
-  background: rgba(245, 158, 11, 0.18);
-  color: #fde68a;
+  background: var(--hris-status-warning-bg);
+  color: var(--hris-status-warning-text);
 }
 
 .text-blue {
-  color: #60A5FA !important;
+  color: var(--ion-color-primary) !important;
 }
 
-/* ─── Actions and GPS Info ──────────────────────────── */
+/* Modal Footer Actions */
 .qr-modal-actions {
-  margin-top: 16px;
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .attendance-info-strip {
-  margin-bottom: 14px;
   text-align: center;
-  background: #1E293B;
-  padding: 8px 12px;
+  background: var(--hris-surface-subtle);
+  border: 1px solid var(--hris-border);
+  padding: 10px 12px;
   border-radius: 10px;
 }
 
 .info-time {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
-  color: #fff;
+  color: var(--hris-text-dark);
   margin-bottom: 4px;
 }
 
 .info-gps {
-  font-size: 11px;
-  color: #94A3B8;
+  font-size: 12px;
+  color: var(--hris-text-muted);
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  font-weight: 600;
+  gap: 6px;
+  font-weight: 500;
+}
+
+.info-gps.gps-active {
+  color: var(--hris-status-success-text);
 }
 
 .attendance-type-badge {
-  margin-bottom: 14px;
   text-align: center;
 }
 
@@ -923,72 +926,71 @@ async function takeSelfieAndAbsen() {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 8px 12px;
-  border-radius: 999px;
+  padding: 5px 12px;
+  border-radius: 6px;
   font-size: 12px;
-  font-weight: 700;
-  color: #fff;
+  font-weight: 600;
 }
 
 .attendance-type-pill.arrival {
-  background: #22C55E;
+  background: var(--hris-status-success-bg);
+  color: var(--hris-status-success-text);
 }
 
 .attendance-type-pill.departure {
-  background: #F59E0B;
-}
-
-.info-gps.gps-active {
-  color: #34D399;
+  background: var(--hris-status-warning-bg);
+  color: var(--hris-status-warning-text);
 }
 
 .gps-pulse {
-  width: 6px;
-  height: 6px;
-  background: #3B82F6;
+  width: 8px;
+  height: 8px;
+  background: var(--ion-color-primary);
   border-radius: 50%;
-  animation: gps-pulse-anim 1.2s infinite alternate;
+  animation: gps-pulse-anim 1s infinite alternate;
 }
 
 @keyframes gps-pulse-anim {
-  0% { transform: scale(0.8); opacity: 0.5; }
-  100% { transform: scale(1.3); opacity: 1; }
+  0% { opacity: 0.35; }
+  100% { opacity: 1; }
 }
 
 .capture-btn {
   width: 100%;
-  padding: 14px;
-  background: linear-gradient(135deg, #3B82F6, #1D4ED8);
+  min-height: 48px;
+  padding: 12px 16px;
+  background: var(--hris-primary-button-bg);
   border: none;
-  border-radius: 12px;
-  color: #fff;
+  border-radius: 10px;
+  color: #FFFFFF;
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 4px 16px rgba(37, 99, 235, 0.4);
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  transition: opacity 0.2s;
+}
+
+.capture-btn:active {
+  background: var(--hris-primary-button-bg-active);
 }
 
 .capture-btn:disabled {
-  opacity: 0.6;
+  opacity: 0.55;
   cursor: not-allowed;
-  box-shadow: none;
 }
 
 .done-btn {
   width: 100%;
-  padding: 14px;
-  background: #10B981;
+  min-height: 48px;
+  padding: 12px 16px;
+  background: var(--ion-color-success);
   border: none;
-  border-radius: 12px;
-  color: #fff;
+  border-radius: 10px;
+  color: #FFFFFF;
   font-size: 15px;
-  font-weight: 750;
+  font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.4);
 }
 </style>

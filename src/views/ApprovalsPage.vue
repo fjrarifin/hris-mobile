@@ -189,72 +189,75 @@ onMounted(load)
 .approval-actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 11px;
+  gap: 10px;
+  margin-top: 12px;
 }
 
 .approval-actions button {
-  min-height: 38px;
-  border-radius: 10px;
-  font-size: 11px;
-  font-weight: 900;
+  min-height: 44px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .reject-button {
-  border: 1px solid rgba(239, 68, 68, 0.24);
-  background: rgba(239, 68, 68, 0.1);
-  color: #F87171;
+  border: 1px solid rgba(220, 38, 38, 0.25);
+  background: var(--hris-status-danger-bg);
+  color: var(--hris-status-danger-text);
 }
 
 .approve-button {
-  border: 1px solid rgba(34, 197, 94, 0.24);
-  background: rgba(34, 197, 94, 0.14);
-  color: #4ADE80;
+  border: 1px solid rgba(21, 128, 61, 0.25);
+  background: var(--hris-status-success-bg);
+  color: var(--hris-status-success-text);
 }
 
 .approval-actions button:disabled {
-  opacity: .6;
+  opacity: 0.55;
 }
 
 .approval-label {
   display: block;
   margin-top: 8px;
-  color: var(--hris-text-light);
-  font-size: 13px;
+  color: var(--hris-text-dark);
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .reject-reason {
   display: block;
   margin-top: 6px;
-  color: #FCA5A5;
+  color: var(--hris-status-danger-text);
+  font-size: 12px;
 }
 
 .approval-modal {
   --background: transparent;
   --height: auto;
-  --width: min(92vw, 420px);
-  --border-radius: 18px;
+  --width: min(92vw, 400px);
+  --border-radius: 16px;
 }
 
 .approval-modal-card {
-  padding: 16px;
-  border-radius: 18px;
+  padding: 18px;
+  border-radius: 16px;
   border: 1px solid var(--hris-border);
-  background: var(--hris-card-bg);
+  background: var(--hris-surface);
   color: var(--hris-text-dark);
 }
 
 .approval-modal-card h2 {
   margin: 0;
-  color: var(--hris-text-light);
+  color: var(--hris-text-dark);
   font-size: 17px;
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .approval-modal-card p {
   margin: 6px 0 14px;
   color: var(--hris-text-secondary);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .approval-modal-card label {
@@ -264,8 +267,8 @@ onMounted(load)
 
 .approval-modal-card label span {
   color: var(--hris-text-secondary);
-  font-size: 11px;
-  font-weight: 800;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .approval-modal-card textarea {
@@ -273,9 +276,9 @@ onMounted(load)
   border: 1px solid var(--hris-input-border);
   border-radius: 10px;
   background: var(--hris-input-bg);
-  padding: 10px 11px;
+  padding: 10px 12px;
   color: var(--hris-text-dark);
-  font-size: 13px;
+  font-size: 14px;
   outline: none;
 }
 
@@ -283,14 +286,15 @@ onMounted(load)
   display: flex;
   justify-content: flex-end;
   gap: 8px;
-  margin-top: 14px;
+  margin-top: 16px;
 }
 
 .modal-actions ion-button {
-  min-height: 38px;
+  min-height: 40px;
   margin: 0;
-  --border-radius: 9px;
-  font-size: 12px;
-  font-weight: 800;
+  --border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: none;
 }
 </style>

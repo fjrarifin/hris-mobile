@@ -187,7 +187,7 @@ const ContractCard = defineComponent({
       ]),
       h('div', { class: 'date-range' }, [
         h('div', {}, [h('span', {}, 'Mulai'), h('strong', {}, formatDate(props.contract.start_date))]),
-        h('span', { class: 'range-line' }, '—'),
+        h('span', { class: 'range-line' }, '-'),
         h('div', {}, [h('span', {}, 'Berakhir'), h('strong', {}, formatDate(props.contract.end_date))]),
       ]),
       props.contract.state === 'active' && props.contract.remaining_days !== null
@@ -265,53 +265,53 @@ onBeforeUnmount(closePreview)
 
 <style scoped src="./request-page.css"></style>
 <style scoped>
-.contract-hero { background: linear-gradient(135deg, rgba(236, 72, 153, .2), rgba(124, 58, 237, .1)), var(--hris-card-bg); }
+.contract-hero { background: var(--hris-surface); }
 .contract-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
-.contract-summary div { padding: 9px; border-radius: 11px; background: var(--hris-soft-surface); text-align: center; }
-.contract-summary strong { margin: 0; font-size: 20px; }
-.contract-summary span { display: block; margin-top: 3px; color: var(--hris-text-secondary); font-size: 9px; font-weight: 800; text-transform: uppercase; }
-.contract-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; padding: 4px; border: 1px solid var(--hris-border); border-radius: 13px; background: var(--hris-card-bg); }
-.contract-tabs button { border: 0; border-radius: 9px; background: transparent; padding: 10px; color: var(--hris-text-secondary); font-size: 11px; font-weight: 900; }
-.contract-tabs button.active { background: var(--hris-primary-button-bg); color: white; box-shadow: 0 5px 16px rgba(59, 130, 246, .2); }
+.contract-summary div { padding: 10px 8px; border-radius: 10px; border: 1px solid var(--hris-border); background: var(--hris-surface-subtle); text-align: center; }
+.contract-summary strong { margin: 0; font-size: 20px; font-weight: 700; }
+.contract-summary span { display: block; margin-top: 3px; color: var(--hris-text-muted); font-size: 11px; font-weight: 600; }
+.contract-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; padding: 4px; border: 1px solid var(--hris-border); border-radius: 10px; background: var(--hris-surface); }
+.contract-tabs button { min-height: 40px; border: 0; border-radius: 8px; background: transparent; padding: 8px; color: var(--hris-text-secondary); font-size: 13px; font-weight: 600; cursor: pointer; }
+.contract-tabs button.active { background: var(--hris-primary-button-bg); color: #FFFFFF; }
 .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .section-heading h2 { margin: 0; }
-.section-heading p { margin: 3px 0 0; color: var(--hris-text-secondary); font-size: 10px; }
-.count-pill { min-width: 28px; padding: 5px 8px; border-radius: 999px; background: rgba(34, 197, 94, .14); color: #4ade80; font-size: 10px; font-weight: 900; text-align: center; }
-.count-pill.muted { background: rgba(148, 163, 184, .14); color: var(--hris-text-secondary); }
-:deep(.contract-card) { padding: 13px; border: 1px solid var(--hris-border); border-radius: 15px; background: var(--hris-card-bg); box-shadow: 0 8px 24px rgba(15, 23, 42, .08); }
+.section-heading p { margin: 3px 0 0; color: var(--hris-text-muted); font-size: 12px; }
+.count-pill { min-width: 28px; padding: 4px 8px; border-radius: 6px; background: var(--hris-status-success-bg); color: var(--hris-status-success-text); font-size: 12px; font-weight: 600; text-align: center; }
+.count-pill.muted { background: var(--hris-status-neutral-bg); color: var(--hris-status-neutral-text); }
+:deep(.contract-card) { padding: 14px 16px; border: 1px solid var(--hris-border); border-radius: 12px; background: var(--hris-surface); box-shadow: var(--hris-shadow-sm); }
 :deep(.contract-card.compact) { border: 0; border-top: 1px solid var(--hris-border); border-radius: 0; padding: 12px 0 0; box-shadow: none; }
 :deep(.contract-top) { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 :deep(.contract-top strong), :deep(.contract-number) { display: block; }
-:deep(.contract-number) { color: var(--hris-text-secondary); font-size: 9px; font-weight: 800; text-transform: uppercase; }
-:deep(.contract-top strong) { margin-top: 3px; color: var(--hris-text-dark); font-size: 16px; font-weight: 900; }
-:deep(.contract-status) { border-radius: 999px; padding: 5px 8px; font-size: 9px; font-weight: 900; }
-:deep(.state-active) { background: rgba(34, 197, 94, .14); color: #4ade80; }
-:deep(.state-upcoming) { background: rgba(59, 130, 246, .14); color: #60a5fa; }
-:deep(.state-history) { background: rgba(148, 163, 184, .14); color: var(--hris-text-secondary); }
-:deep(.date-range) { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin-top: 13px; padding: 10px; border-radius: 11px; background: var(--hris-soft-surface); }
+:deep(.contract-number) { color: var(--hris-text-muted); font-size: 12px; font-weight: 500; }
+:deep(.contract-top strong) { margin-top: 2px; color: var(--hris-text-dark); font-size: 15px; font-weight: 700; }
+:deep(.contract-status) { border-radius: 6px; padding: 4px 8px; font-size: 11px; font-weight: 600; }
+:deep(.state-active) { background: var(--hris-status-success-bg); color: var(--hris-status-success-text); }
+:deep(.state-upcoming) { background: var(--hris-primary-soft); color: var(--hris-primary-text); }
+:deep(.state-history) { background: var(--hris-status-neutral-bg); color: var(--hris-status-neutral-text); }
+:deep(.date-range) { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin-top: 12px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--hris-border); background: var(--hris-surface-subtle); }
 :deep(.date-range div:last-child) { text-align: right; }
 :deep(.date-range span), :deep(.date-range strong) { display: block; }
-:deep(.date-range span) { color: var(--hris-text-secondary); font-size: 9px; font-weight: 700; }
-:deep(.date-range strong) { margin-top: 3px; color: var(--hris-text-dark); font-size: 11px; font-weight: 900; }
-:deep(.range-line) { color: var(--ion-color-primary) !important; }
-:deep(.remaining-label) { margin: 9px 0 0; color: #4ade80; font-size: 10px; font-weight: 800; }
-:deep(.contract-description) { margin: 8px 0 0; color: var(--hris-text-secondary); font-size: 10px; line-height: 1.45; }
-:deep(.preview-button) { width: 100%; margin-top: 11px; border: 1px solid rgba(59, 130, 246, .22); border-radius: 9px; background: rgba(59, 130, 246, .1); padding: 9px; color: var(--ion-color-primary); font-size: 10px; font-weight: 900; }
-:deep(.preview-button:disabled) { opacity: .6; }
-:deep(.no-document) { display: block; margin-top: 10px; color: var(--hris-text-secondary); font-size: 9px; font-style: italic; }
-.team-contract-card { display: grid; gap: 11px; padding: 13px; border: 1px solid var(--hris-border); border-radius: 16px; background: var(--hris-card-bg); box-shadow: 0 9px 26px rgba(15, 23, 42, .08); }
+:deep(.date-range span) { color: var(--hris-text-muted); font-size: 11px; font-weight: 500; }
+:deep(.date-range strong) { margin-top: 2px; color: var(--hris-text-dark); font-size: 13px; font-weight: 600; }
+:deep(.range-line) { color: var(--hris-text-muted) !important; font-weight: 600; }
+:deep(.remaining-label) { margin: 10px 0 0; color: var(--hris-status-success-text); font-size: 12px; font-weight: 600; }
+:deep(.contract-description) { margin: 8px 0 0; color: var(--hris-text-secondary); font-size: 12px; line-height: 1.45; }
+:deep(.preview-button) { width: 100%; min-height: 44px; margin-top: 12px; border: 1px solid var(--hris-primary-soft-border); border-radius: 8px; background: var(--hris-primary-soft); padding: 9px 12px; color: var(--hris-primary-text); font-size: 13px; font-weight: 600; cursor: pointer; }
+:deep(.preview-button:disabled) { opacity: 0.55; }
+:deep(.no-document) { display: block; margin-top: 10px; color: var(--hris-text-muted); font-size: 12px; font-style: italic; }
+.team-contract-card { display: grid; gap: 12px; padding: 14px 16px; border: 1px solid var(--hris-border); border-radius: 12px; background: var(--hris-surface); box-shadow: var(--hris-shadow-sm); }
 .employee-line { display: flex; align-items: center; gap: 10px; }
-.avatar { display: grid; width: 40px; height: 40px; flex: 0 0 auto; place-items: center; border-radius: 14px; background: rgba(236, 72, 153, .13); color: #ec4899; font-size: 11px; font-weight: 900; }
+.avatar { display: grid; width: 40px; height: 40px; flex: 0 0 auto; place-items: center; border-radius: 50%; background: var(--hris-primary-soft); color: var(--hris-primary-text); font-size: 13px; font-weight: 700; }
 .employee-copy { min-width: 0; }
 .employee-copy strong, .employee-copy span, .employee-copy small { display: block; }
-.employee-copy strong { color: var(--hris-text-dark); font-size: 13px; font-weight: 900; }
-.employee-copy span, .employee-copy small { margin-top: 2px; overflow: hidden; color: var(--hris-text-secondary); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.employee-copy strong { color: var(--hris-text-dark); font-size: 14px; font-weight: 600; }
+.employee-copy span, .employee-copy small { margin-top: 2px; overflow: hidden; color: var(--hris-text-muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .pdf-modal { --width: 100%; --height: 100%; }
 .pdf-shell { display: grid; height: 100%; grid-template-rows: auto 1fr; background: var(--hris-bg); }
-.pdf-shell header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: max(14px, env(safe-area-inset-top)) 14px 12px; border-bottom: 1px solid var(--hris-border); background: var(--hris-card-bg); }
+.pdf-shell header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: max(12px, env(safe-area-inset-top)) 14px 12px; border-bottom: 1px solid var(--hris-border); background: var(--hris-topbar-bg); }
 .pdf-shell header span, .pdf-shell header strong { display: block; }
-.pdf-shell header span { color: var(--ion-color-primary); font-size: 9px; font-weight: 800; text-transform: uppercase; }
-.pdf-shell header strong { margin-top: 3px; color: var(--hris-text-dark); font-size: 12px; }
-.pdf-shell header button { display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid var(--hris-border); border-radius: 11px; background: var(--hris-soft-surface); color: var(--hris-text-dark); }
-.pdf-shell iframe { width: 100%; height: 100%; border: 0; background: white; }
+.pdf-shell header span { color: var(--hris-text-muted); font-size: 11px; font-weight: 500; }
+.pdf-shell header strong { margin-top: 2px; color: var(--hris-text-dark); font-size: 14px; font-weight: 600; }
+.pdf-shell header button { display: grid; width: 40px; height: 40px; place-items: center; border: 1px solid var(--hris-border); border-radius: 50%; background: var(--hris-surface-subtle); color: var(--hris-text-dark); cursor: pointer; }
+.pdf-shell iframe { width: 100%; height: 100%; border: 0; background: #FFFFFF; }
 </style>

@@ -1,12 +1,14 @@
 <template>
   <ion-app>
     <ion-router-outlet />
+    <IosInstallBanner />
   </ion-app>
 </template>
 
 <script setup lang="ts">
 import { IonApp, IonRouterOutlet, useIonRouter } from '@ionic/vue';
 import { onMounted } from 'vue';
+import IosInstallBanner from './components/IosInstallBanner.vue';
 import { showAppAlert } from './services/alerts';
 import { App } from '@capacitor/app';
 import { logoutEmployee, authState } from './services/auth';

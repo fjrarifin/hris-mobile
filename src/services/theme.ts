@@ -4,14 +4,14 @@ export type ThemeMode = 'light' | 'dark'
 
 const STORAGE_KEY = 'hris_mobile_theme'
 
-export const themeMode = ref<ThemeMode>('dark')
+export const themeMode = ref<ThemeMode>('light')
 
 function getDocumentRoot() {
   return typeof document !== 'undefined' ? document.documentElement : null
 }
 
 function normalizeTheme(value: string | null | undefined): ThemeMode {
-  return value === 'light' ? 'light' : 'dark'
+  return value === 'dark' ? 'dark' : 'light'
 }
 
 export function applyTheme(mode: ThemeMode) {

@@ -202,19 +202,21 @@ onMounted(loadTeam)
 .secondary-button {
   margin-top: 10px;
   width: 100%;
-  border: 1px solid rgba(59, 130, 246, 0.22);
-  border-radius: 9px;
-  background: rgba(59, 130, 246, 0.1);
-  padding: 8px 9px;
-  color: var(--ion-color-primary);
-  font-size: 11px;
-  font-weight: 900;
+  min-height: 44px;
+  border: 1px solid var(--hris-primary-soft-border);
+  border-radius: 8px;
+  background: var(--hris-primary-soft);
+  padding: 8px 12px;
+  color: var(--hris-primary-text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .code-card {
   display: grid;
   gap: 3px;
-  min-height: 78px;
+  min-height: 76px;
   padding: 10px;
   box-shadow: none;
 }
@@ -226,23 +228,23 @@ onMounted(loadTeam)
 }
 
 .code-card strong {
-  color: var(--hris-text-light);
+  color: var(--hris-text-dark);
   font-size: 14px;
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .code-card span {
-  color: var(--hris-text-dark);
-  font-size: 11px;
-  font-weight: 800;
+  color: var(--hris-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
   line-height: 1.25;
 }
 
 .code-card p {
   margin: 0;
-  color: var(--hris-text-secondary);
-  font-size: 10px;
-  font-weight: 700;
+  color: var(--hris-text-muted);
+  font-size: 11px;
+  font-weight: 500;
 }
 
 @media (max-width: 420px) {

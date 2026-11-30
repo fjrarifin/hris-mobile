@@ -26,7 +26,9 @@
         <div v-if="loadingHistory" class="nova-empty">Memuat riwayat percakapan...</div>
 
         <div v-else-if="!messages.length" class="nova-welcome">
-          <div class="nova-avatar">✨</div>
+          <div class="nova-avatar">
+            <ion-icon :icon="chatbubbleEllipsesOutline" />
+          </div>
           <h2>Halo, {{ greetingTitle }}!</h2>
           <p>Tanyakan seputar saldo cuti, PH, Extra Off, absensi, jadwal shift, atau SOP HRIS.</p>
           <div class="nova-quick-list">
@@ -83,7 +85,7 @@
 
 <script setup lang="ts">
 import { IonContent, IonFooter, IonHeader, IonIcon, IonPage } from '@ionic/vue'
-import { arrowBackOutline, sendOutline, trashOutline } from 'ionicons/icons'
+import { arrowBackOutline, chatbubbleEllipsesOutline, sendOutline, trashOutline } from 'ionicons/icons'
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { showAppAlert } from '@/services/alerts'
@@ -254,158 +256,217 @@ onMounted(() => void loadHistory())
 .nova-header {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: calc(var(--ion-safe-area-top, 0px) + 12px) 16px 12px;
-  background: var(--ion-background-color, #ffffff);
-  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  gap: 10px;
+  min-height: calc(56px + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 12px 0 16px;
+  background: var(--hris-topbar-bg);
+  border-bottom: 1px solid var(--hris-border);
+  color: var(--hris-text-dark);
 }
+
 .nova-header-title {
   flex: 1;
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
+
 .nova-header-title strong {
-  font-size: 1rem;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--hris-text-dark);
+  line-height: 1.2;
 }
+
 .nova-header-title span {
-  font-size: 0.74rem;
-  opacity: 0.7;
+  font-size: 12px;
+  color: var(--hris-text-muted);
 }
+
 .nova-icon-btn {
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
-  border: 1px solid rgba(148, 163, 184, 0.25);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 0;
   background: transparent;
-  color: inherit;
-  display: grid;
-  place-items: center;
-  font-size: 1.2rem;
+  color: var(--hris-text-dark);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  cursor: pointer;
 }
+
+.nova-icon-btn:active {
+  background: var(--hris-soft-surface-2);
+}
+
+.nova-content {
+  --background: var(--hris-bg);
+}
+
 .nova-messages {
   padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
+
 .nova-empty {
   text-align: center;
   padding: 32px 16px;
-  font-size: 0.86rem;
-  opacity: 0.7;
+  font-size: 13px;
+  color: var(--hris-text-muted);
 }
+
 .nova-welcome {
   text-align: center;
-  padding: 24px 12px;
+  padding: 20px 8px;
 }
+
 .nova-avatar {
-  width: 56px;
-  height: 56px;
+  width: 52px;
+  height: 52px;
   margin: 0 auto 12px;
-  border-radius: 18px;
-  background: rgba(168, 85, 247, 0.14);
-  display: grid;
-  place-items: center;
-  font-size: 1.6rem;
+  border-radius: 14px;
+  background: var(--hris-primary-soft);
+  color: var(--ion-color-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
 }
+
 .nova-welcome h2 {
-  font-size: 1.15rem;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--hris-text-dark);
   margin: 0 0 6px;
 }
+
 .nova-welcome p {
-  font-size: 0.84rem;
-  opacity: 0.75;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--hris-text-secondary);
   margin: 0 0 18px;
 }
+
 .nova-quick-list {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
+
 .nova-quick-chip {
+  min-height: 44px;
   padding: 10px 14px;
-  border-radius: 12px;
-  border: 1px solid rgba(168, 85, 247, 0.3);
-  background: rgba(168, 85, 247, 0.08);
-  color: inherit;
-  font-size: 0.84rem;
+  border-radius: 10px;
+  border: 1px solid var(--hris-border);
+  background: var(--hris-surface);
+  color: var(--hris-text-dark);
+  font-size: 13px;
+  font-weight: 500;
   text-align: left;
+  cursor: pointer;
 }
+
 .nova-bubble-row {
   display: flex;
 }
+
 .nova-bubble-row.is-user {
   justify-content: flex-end;
 }
+
 .nova-bubble-row.is-nova {
   justify-content: flex-start;
 }
+
 .nova-bubble {
   max-width: 84%;
-  padding: 10px 13px;
-  border-radius: 16px;
-  font-size: 0.88rem;
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-size: 14px;
   line-height: 1.45;
-  background: rgba(148, 163, 184, 0.14);
+  background: var(--hris-surface);
+  border: 1px solid var(--hris-border);
+  color: var(--hris-text-dark);
 }
+
 .nova-bubble-row.is-user .nova-bubble {
-  background: var(--ion-color-primary, #2563eb);
-  color: #ffffff;
+  background: var(--ion-color-primary);
+  border-color: var(--ion-color-primary);
+  color: #FFFFFF;
   border-bottom-right-radius: 4px;
 }
+
 .nova-bubble-row.is-nova .nova-bubble {
   border-bottom-left-radius: 4px;
 }
+
 .nova-bubble-img {
   display: block;
   margin-top: 8px;
   max-width: 100%;
-  border-radius: 10px;
+  border-radius: 8px;
 }
+
 .nova-bubble-time {
   display: block;
   margin-top: 4px;
-  font-size: 0.68rem;
-  opacity: 0.7;
+  font-size: 11px;
+  opacity: 0.72;
   text-align: right;
 }
+
 .nova-typing {
   font-style: italic;
-  opacity: 0.75;
+  color: var(--hris-text-muted);
 }
+
 .nova-footer {
   padding: 10px 12px calc(var(--ion-safe-area-bottom, 0px) + 10px);
-  background: var(--ion-background-color, #ffffff);
-  border-top: 1px solid rgba(148, 163, 184, 0.2);
+  background: var(--hris-surface);
+  border-top: 1px solid var(--hris-border);
 }
+
 .nova-composer {
   display: flex;
   align-items: flex-end;
   gap: 8px;
 }
+
 .nova-input {
   flex: 1;
+  min-height: 44px;
   padding: 10px 12px;
-  border-radius: 14px;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  background: transparent;
-  color: inherit;
-  font-size: 0.9rem;
+  border-radius: 10px;
+  border: 1px solid var(--hris-input-border);
+  background: var(--hris-input-bg);
+  color: var(--hris-text-dark);
+  font-size: 14px;
+  font-family: inherit;
   resize: none;
   max-height: 96px;
 }
+
 .nova-send-btn {
-  width: 42px;
-  height: 42px;
-  border-radius: 14px;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
   border: none;
-  background: var(--ion-color-primary, #2563eb);
-  color: #ffffff;
-  display: grid;
-  place-items: center;
-  font-size: 1.15rem;
+  background: var(--ion-color-primary);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+  flex-shrink: 0;
+  cursor: pointer;
 }
+
 .nova-send-btn:disabled {
   opacity: 0.45;
+  cursor: not-allowed;
 }
 </style>

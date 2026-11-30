@@ -190,9 +190,7 @@ onMounted(loadTeam)
 <style scoped src="./request-page.css"></style>
 <style scoped>
 .team-hero {
-  background:
-    linear-gradient(135deg, rgba(59, 130, 246, 0.24), rgba(20, 184, 166, 0.1)),
-    var(--hris-card-bg);
+  background: var(--hris-surface);
 }
 
 .summary-grid {
@@ -204,24 +202,24 @@ onMounted(loadTeam)
 .summary-card {
   border: 1px solid var(--hris-border);
   border-radius: 12px;
-  background: var(--hris-card-bg);
-  padding: 10px;
-  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+  background: var(--hris-surface);
+  padding: 12px 10px;
+  box-shadow: var(--hris-shadow-sm);
 }
 
 .summary-card span {
   display: block;
-  color: var(--hris-text-secondary);
-  font-size: 10px;
-  font-weight: 800;
+  color: var(--hris-text-muted);
+  font-size: 11px;
+  font-weight: 600;
 }
 
 .summary-card strong {
   display: block;
   margin-top: 4px;
-  color: var(--hris-text-light);
+  color: var(--hris-text-dark);
   font-size: 20px;
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .section-head {
@@ -237,24 +235,26 @@ onMounted(loadTeam)
 
 .section-head p {
   margin: 3px 0 0;
-  color: var(--hris-text-secondary);
-  font-size: 11px;
-  font-weight: 700;
+  color: var(--hris-text-muted);
+  font-size: 12px;
+  font-weight: 500;
 }
 
 .refresh-button,
 .secondary-button {
-  border: 1px solid rgba(59, 130, 246, 0.22);
-  border-radius: 9px;
-  background: rgba(59, 130, 246, 0.1);
-  color: var(--ion-color-primary);
-  font-size: 11px;
-  font-weight: 900;
+  min-height: 38px;
+  border: 1px solid var(--hris-primary-soft-border);
+  border-radius: 8px;
+  background: var(--hris-primary-soft);
+  color: var(--hris-primary-text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .refresh-button {
   flex: 0 0 auto;
-  padding: 7px 10px;
+  padding: 6px 12px;
 }
 
 .subordinate-card {
@@ -271,14 +271,14 @@ onMounted(loadTeam)
 .avatar {
   display: grid;
   flex: 0 0 auto;
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   place-items: center;
-  border-radius: 14px;
-  background: rgba(59, 130, 246, 0.14);
-  color: var(--ion-color-primary);
-  font-size: 12px;
-  font-weight: 900;
+  border-radius: 50%;
+  background: var(--hris-primary-soft);
+  color: var(--hris-primary-text);
+  font-size: 13px;
+  font-weight: 700;
 }
 
 .employee-copy {
@@ -293,53 +293,53 @@ onMounted(loadTeam)
 
 .employee-copy strong {
   color: var(--hris-text-dark);
-  font-size: 13px;
-  font-weight: 900;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .employee-copy span {
   margin-top: 2px;
   overflow: hidden;
-  color: var(--hris-text-secondary);
-  font-size: 10px;
-  font-weight: 700;
+  color: var(--hris-text-muted);
+  font-size: 12px;
+  font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .team-status-pill {
   flex: 0 0 auto;
-  max-width: 96px;
-  border-radius: 999px;
-  padding: 5px 8px;
-  background: rgba(148, 163, 184, 0.15);
-  color: var(--hris-text-secondary);
-  font-size: 9px;
-  font-weight: 900;
+  max-width: 108px;
+  border-radius: 6px;
+  padding: 4px 8px;
+  background: var(--hris-status-neutral-bg);
+  color: var(--hris-status-neutral-text);
+  font-size: 11px;
+  font-weight: 600;
   text-align: center;
 }
 
 .status-success .team-status-pill {
-  background: rgba(34, 197, 94, 0.16);
-  color: #4ade80;
+  background: var(--hris-status-success-bg);
+  color: var(--hris-status-success-text);
 }
 
 .status-warning .team-status-pill {
-  background: rgba(251, 191, 36, 0.16);
-  color: #fbbf24;
+  background: var(--hris-status-warning-bg);
+  color: var(--hris-status-warning-text);
 }
 
 .status-danger .team-status-pill {
-  background: rgba(239, 68, 68, 0.16);
-  color: #f87171;
+  background: var(--hris-status-danger-bg);
+  color: var(--hris-status-danger-text);
 }
 
 .status-leave .team-status-pill,
 .status-permit .team-status-pill,
 .status-sick .team-status-pill,
 .status-holiday .team-status-pill {
-  background: rgba(59, 130, 246, 0.14);
-  color: #60a5fa;
+  background: var(--hris-primary-soft);
+  color: var(--hris-primary-text);
 }
 
 .schedule-line {

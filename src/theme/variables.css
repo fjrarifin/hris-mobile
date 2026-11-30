@@ -1,85 +1,161 @@
 :root {
-  --ion-font-family: Inter, "Segoe UI", Arial, sans-serif;
+  --ion-font-family: Roboto, "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
 
-  --ion-color-primary: #3B82F6;
-  --ion-color-primary-rgb: 59, 130, 246;
-  --ion-color-primary-contrast: #ffffff;
-  --ion-color-primary-shade: #1D4ED8;
-  --ion-color-primary-tint: #60A5FA;
+  /* Corporate Blue Primary Palette */
+  --ion-color-primary: #1D4ED8;
+  --ion-color-primary-rgb: 29, 78, 216;
+  --ion-color-primary-contrast: #FFFFFF;
+  --ion-color-primary-shade: #1E40AF;
+  --ion-color-primary-tint: #3B82F6;
 
-  --ion-color-success: #16A34A;
-  --ion-color-warning: #D97706;
+  --ion-color-success: #15803D;
+  --ion-color-warning: #B45309;
   --ion-color-danger: #DC2626;
   --ion-color-medium: #64748B;
   --ion-color-light: #F8FAFC;
 
+  /* Radius Scale */
   --hris-radius-sm: 8px;
   --hris-radius-md: 12px;
-  --hris-radius-lg: 14px;
-  --hris-radius-xl: 24px;
-  --hris-radius-pill: 20px;
+  --hris-radius-lg: 16px;
+  --hris-radius-xl: 20px;
+  --hris-radius-pill: 999px;
 
-  --hris-bg: #0A0F1E;
-  --hris-card-bg: #111827;
-  --hris-border: rgba(255, 255, 255, 0.08);
-  --hris-text-dark: #E5E7EB;
-  --hris-text-light: #F8FAFC;
-  --hris-text-muted: #94A3B8;
-  --hris-text-secondary: #CBD5E1;
-  --hris-page-glow: rgba(59, 130, 246, 0.12);
-  --hris-soft-surface: rgba(255, 255, 255, 0.04);
-  --hris-soft-surface-2: rgba(255, 255, 255, 0.06);
-  --hris-input-bg: #0F172A;
-  --hris-input-border: rgba(148, 163, 184, 0.28);
-  --hris-input-focus-border: #60A5FA;
-  --hris-input-focus-shadow: 0 0 0 3px rgba(96, 165, 250, 0.12);
-  --hris-input-icon: #60A5FA;
-  --hris-input-icon-focus: #93C5FD;
-  --hris-input-placeholder: #94A3B8;
-  --hris-primary-button-bg: #1E3A8A;
-  --hris-primary-button-bg-active: #1e40af;
-  --hris-primary-button-shadow: 0 6px 20px rgba(30, 58, 138, .4);
-  --hris-secondary-button-bg: rgba(255, 255, 255, 0.06);
-  --hris-secondary-button-border: rgba(255, 255, 255, 0.12);
-  --hris-secondary-button-text: #E2E8F0;
-  --hris-secondary-button-icon: #93C5FD;
-  --hris-secondary-button-bg-active: rgba(255, 255, 255, 0.12);
-  --hris-divider: rgba(255, 255, 255, 0.08);
-  --hris-whatsapp-color: #25D366;
-  --hris-version-text: #93C5FD;
-  color-scheme: dark;
-}
-
-:root[data-theme="light"] {
-  --hris-bg: #F5F7FB;
+  /* Light Mode (Default Android Surface System) */
+  --hris-bg: #F4F6F9;
   --hris-card-bg: #FFFFFF;
-  --hris-border: rgba(30, 41, 59, 0.12);
+  --hris-surface: #FFFFFF;
+  --hris-surface-subtle: #F8FAFC;
+  --hris-topbar-bg: #FFFFFF;
+  --hris-brand-header: #1E3A8A;
+  --hris-brand-header-end: #1D4ED8;
+
+  --hris-border: #E2E8F0;
+  --hris-divider: #E2E8F0;
+  --hris-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --hris-shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+
   --hris-text-dark: #0F172A;
   --hris-text-light: #0F172A;
-  --hris-text-muted: #64748B;
   --hris-text-secondary: #475569;
-  --hris-page-glow: rgba(59, 130, 246, 0.08);
-  --hris-soft-surface: rgba(15, 23, 42, 0.03);
-  --hris-soft-surface-2: rgba(15, 23, 42, 0.05);
+  --hris-text-muted: #64748B;
+
+  --hris-primary-soft: #EFF6FF;
+  --hris-primary-soft-border: #BFDBFE;
+  --hris-primary-text: #1D4ED8;
+  --hris-page-glow: transparent;
+  --hris-soft-surface: #F8FAFC;
+  --hris-soft-surface-2: #F1F5F9;
+
   --hris-input-bg: #FFFFFF;
-  --hris-input-border: rgba(148, 163, 184, 0.45);
-  --hris-input-focus-border: #3B82F6;
-  --hris-input-focus-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
-  --hris-input-icon: #3B82F6;
+  --hris-input-border: #CBD5E1;
+  --hris-input-focus-border: #1D4ED8;
+  --hris-input-focus-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+  --hris-input-icon: #64748B;
   --hris-input-icon-focus: #1D4ED8;
   --hris-input-placeholder: #94A3B8;
-  --hris-primary-button-bg: #2563EB;
-  --hris-primary-button-bg-active: #1D4ED8;
-  --hris-primary-button-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
+
+  --hris-primary-button-bg: #1D4ED8;
+  --hris-primary-button-bg-active: #1E40AF;
+  --hris-primary-button-shadow: 0 2px 6px rgba(29, 78, 216, 0.22);
+
   --hris-secondary-button-bg: #EFF6FF;
   --hris-secondary-button-border: #BFDBFE;
   --hris-secondary-button-text: #1D4ED8;
-  --hris-secondary-button-icon: #2563EB;
+  --hris-secondary-button-icon: #1D4ED8;
   --hris-secondary-button-bg-active: #DBEAFE;
-  --hris-divider: rgba(148, 163, 184, 0.25);
-  --hris-whatsapp-color: #25D366;
-  --hris-version-text: #3B82F6;
+
+  --hris-status-success-bg: #DCFCE7;
+  --hris-status-success-text: #166534;
+  --hris-status-warning-bg: #FEF3C7;
+  --hris-status-warning-text: #92400E;
+  --hris-status-danger-bg: #FEE2E2;
+  --hris-status-danger-text: #991B1B;
+  --hris-status-neutral-bg: #F1F5F9;
+  --hris-status-neutral-text: #475569;
+
+  --hris-whatsapp-color: #16A34A;
+  --hris-version-text: #64748B;
   color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --ion-color-primary: #3B82F6;
+  --ion-color-primary-rgb: 59, 130, 246;
+  --ion-color-primary-shade: #2563EB;
+  --ion-color-primary-tint: #60A5FA;
+
+  --hris-bg: #0F141E;
+  --hris-card-bg: #171E2C;
+  --hris-surface: #171E2C;
+  --hris-surface-subtle: #1E2738;
+  --hris-topbar-bg: #171E2C;
+  --hris-brand-header: #172554;
+  --hris-brand-header-end: #1E3A8A;
+
+  --hris-border: #283347;
+  --hris-divider: #283347;
+  --hris-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --hris-shadow-md: 0 6px 18px rgba(0, 0, 0, 0.32);
+
+  --hris-text-dark: #F1F5F9;
+  --hris-text-light: #F8FAFC;
+  --hris-text-secondary: #CBD5E1;
+  --hris-text-muted: #94A3B8;
+
+  --hris-primary-soft: rgba(59, 130, 246, 0.16);
+  --hris-primary-soft-border: rgba(96, 165, 250, 0.3);
+  --hris-primary-text: #93C5FD;
+  --hris-page-glow: transparent;
+  --hris-soft-surface: #1E2738;
+  --hris-soft-surface-2: #243044;
+
+  --hris-input-bg: #121826;
+  --hris-input-border: #334155;
+  --hris-input-focus-border: #60A5FA;
+  --hris-input-focus-shadow: 0 0 0 3px rgba(96, 165, 250, 0.18);
+  --hris-input-icon: #94A3B8;
+  --hris-input-icon-focus: #60A5FA;
+  --hris-input-placeholder: #64748B;
+
+  --hris-primary-button-bg: #2563EB;
+  --hris-primary-button-bg-active: #1D4ED8;
+  --hris-primary-button-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+
+  --hris-secondary-button-bg: rgba(59, 130, 246, 0.14);
+  --hris-secondary-button-border: rgba(96, 165, 250, 0.28);
+  --hris-secondary-button-text: #93C5FD;
+  --hris-secondary-button-icon: #93C5FD;
+  --hris-secondary-button-bg-active: rgba(59, 130, 246, 0.24);
+
+  --hris-status-success-bg: rgba(34, 197, 94, 0.16);
+  --hris-status-success-text: #86EFAC;
+  --hris-status-warning-bg: rgba(245, 158, 11, 0.18);
+  --hris-status-warning-text: #FCD34D;
+  --hris-status-danger-bg: rgba(239, 68, 68, 0.18);
+  --hris-status-danger-text: #FCA5A5;
+  --hris-status-neutral-bg: rgba(148, 163, 184, 0.16);
+  --hris-status-neutral-text: #CBD5E1;
+
+  --hris-whatsapp-color: #22C55E;
+  --hris-version-text: #94A3B8;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--hris-bg);
+  color: var(--hris-text-dark);
+  font-family: var(--ion-font-family);
+}
+
+ion-content {
+  --background: var(--hris-bg);
+  color: var(--hris-text-dark);
 }
 
 ion-tabs,
@@ -89,9 +165,9 @@ ion-router-outlet {
 }
 
 ion-tab-bar {
-  --background: var(--hris-card-bg);
+  --background: var(--hris-surface);
   --border: 1px solid var(--hris-border);
-  height: calc(56px + env(safe-area-inset-bottom));
+  height: calc(64px + env(safe-area-inset-bottom));
   padding-bottom: env(safe-area-inset-bottom);
   z-index: 100;
   overflow: visible !important;
@@ -99,22 +175,16 @@ ion-tab-bar {
 }
 
 ion-tab-button {
-  --color: var(--hris-text-secondary);
+  --color: var(--hris-text-muted);
   --color-selected: var(--ion-color-primary);
-  font-size: 12px;
-  font-weight: 650;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1px;
 }
 
 ion-tab-button ion-icon {
-  font-size: 26px;
-}
-
-ion-tab-button.qris-tab {
-  overflow: visible !important;
-}
-
-ion-content {
-  color: var(--hris-text-light);
+  font-size: 22px;
+  margin-bottom: 2px;
 }
 
 ion-item {
@@ -130,60 +200,91 @@ ion-input {
   color: var(--hris-text-dark);
 }
 
+/* Shared Android Top App Bar */
+.android-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: calc(56px + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 12px 0 8px;
+  background: var(--hris-topbar-bg);
+  border-bottom: 1px solid var(--hris-border);
+}
+
+.android-topbar-back {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--hris-text-dark);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.android-topbar-back:active {
+  background: var(--hris-soft-surface-2);
+}
+
+.android-topbar-back ion-icon {
+  font-size: 22px;
+}
+
+.android-topbar-title {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--hris-text-dark);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Native-style Alert */
 ion-alert.app-alert {
-  --backdrop-opacity: 0.38;
-  --border-radius: 20px;
-  --width: min(92vw, 380px);
-  --max-width: 380px;
-  --background: var(--hris-card-bg);
-  --color: var(--hris-text-light);
-  --title-color: var(--hris-text-light);
-  --subtitle-color: var(--hris-text-secondary);
-  --message-color: var(--hris-text-secondary);
-  --button-color: var(--ion-color-primary);
-  --ion-text-color: var(--hris-text-light);
-  --ion-color-step-850: var(--hris-text-dark);
-  --ion-color-step-950: var(--hris-text-light);
-  color: var(--hris-text-light);
-}
-
-ion-alert.app-alert::part(wrapper) {
-  border: 1px solid var(--hris-border);
-  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.22);
-}
-
-ion-alert.app-alert::part(title) {
-  color: var(--hris-text-light) !important;
-  font-weight: 800;
-}
-
-ion-alert.app-alert::part(message) {
-  color: var(--hris-text-secondary) !important;
-  line-height: 1.5;
-}
-
-:root[data-theme="light"] ion-alert.app-alert::part(title) {
-  color: var(--hris-text-dark) !important;
-}
-
-:root[data-theme="light"] ion-alert.app-alert::part(message) {
-  color: var(--hris-text-secondary) !important;
-}
-
-:root[data-theme="light"] ion-alert.app-alert {
-  --background: var(--hris-card-bg);
+  --backdrop-opacity: 0.45;
+  --border-radius: 16px;
+  --width: min(90vw, 360px);
+  --max-width: 360px;
+  --background: var(--hris-surface);
   --color: var(--hris-text-dark);
   --title-color: var(--hris-text-dark);
   --subtitle-color: var(--hris-text-secondary);
   --message-color: var(--hris-text-secondary);
+  --button-color: var(--ion-color-primary);
   --ion-text-color: var(--hris-text-dark);
   color: var(--hris-text-dark);
 }
 
+ion-alert.app-alert::part(wrapper) {
+  border: 1px solid var(--hris-border);
+  box-shadow: var(--hris-shadow-md);
+}
+
+ion-alert.app-alert::part(title) {
+  color: var(--hris-text-dark) !important;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+ion-alert.app-alert::part(message) {
+  color: var(--hris-text-secondary) !important;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
 .custom-toast {
-  --border-radius: var(--hris-radius-lg);
-  --box-shadow: 0 8px 24px rgba(0, 0, 0, .18);
-  font-weight: 600;
+  --border-radius: var(--hris-radius-md);
+  --box-shadow: var(--hris-shadow-md);
+  font-weight: 500;
   font-size: 13px;
 }
 
@@ -195,28 +296,28 @@ ion-alert.app-alert::part(message) {
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: rgba(2, 6, 23, 0.55);
+  background: rgba(15, 23, 42, 0.55);
 }
 
 .app-update-progress__panel {
-  width: min(92vw, 380px);
+  width: min(92vw, 360px);
   border: 1px solid var(--hris-border);
-  border-radius: 20px;
-  padding: 22px;
-  background: var(--hris-card-bg);
-  color: var(--hris-text-light);
-  box-shadow: 0 22px 52px rgba(15, 23, 42, 0.32);
+  border-radius: 16px;
+  padding: 20px;
+  background: var(--hris-surface);
+  color: var(--hris-text-dark);
+  box-shadow: var(--hris-shadow-md);
 }
 
 .app-update-progress__panel h3 {
   margin: 0 0 8px;
-  font-size: 20px;
-  font-weight: 850;
-  color: var(--hris-text-light);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--hris-text-dark);
 }
 
 .app-update-progress__status {
-  margin: 0 0 16px;
+  margin: 0 0 14px;
   font-size: 14px;
   line-height: 1.45;
   color: var(--hris-text-secondary);
@@ -224,17 +325,17 @@ ion-alert.app-alert::part(message) {
 
 .app-update-progress__track {
   width: 100%;
-  height: 12px;
+  height: 8px;
   overflow: hidden;
   border-radius: 999px;
-  background: rgba(148, 163, 184, 0.24);
+  background: var(--hris-soft-surface-2);
 }
 
 .app-update-progress__bar {
   width: 0;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #2563eb, #22c55e);
+  background: var(--ion-color-primary);
   transition: width 240ms ease;
 }
 
@@ -245,20 +346,14 @@ ion-alert.app-alert::part(message) {
   gap: 12px;
   margin-top: 10px;
   font-size: 13px;
-  font-weight: 750;
-  color: var(--hris-text-light);
+  font-weight: 600;
+  color: var(--hris-text-dark);
 }
 
 .app-update-progress__panel small {
   display: block;
-  margin-top: 14px;
+  margin-top: 12px;
   font-size: 12px;
   line-height: 1.45;
   color: var(--hris-text-secondary);
-}
-
-:root[data-theme="light"] .app-update-progress__panel,
-:root[data-theme="light"] .app-update-progress__panel h3,
-:root[data-theme="light"] .app-update-progress__meta {
-  color: var(--hris-text-dark);
 }

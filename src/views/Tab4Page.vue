@@ -1,244 +1,255 @@
 <template>
   <ion-page>
     <ion-content fullscreen class="guide-page">
+      <header class="android-topbar">
+        <button type="button" class="android-topbar-back" aria-label="Kembali" @click="router.back()">
+          <ion-icon :icon="arrowBackOutline" />
+        </button>
+        <h1 class="android-topbar-title">Pusat Bantuan</h1>
+      </header>
+
       <main class="guide-shell">
-        <section class="hero-card">
-          <span class="hero-eyebrow">Panduan Aplikasi</span>
-          <h2>HomPimPlay Guide</h2>
-          <p>
-            Ringkasan singkat untuk absensi, cuti, izin, Public Holiday, jadwal tim, dan profil karyawan.
-          </p>
+        <!-- Search Input -->
+        <label class="guide-search">
+          <ion-icon :icon="searchOutline" aria-hidden="true" />
+          <input
+            v-model.trim="searchQuery"
+            type="search"
+            placeholder="Cari topik panduan, misal: cuti, lembur, foto..."
+          />
+        </label>
+
+        <!-- Category Filter Chips -->
+        <div class="category-chips" role="tablist" aria-label="Kategori panduan">
+          <button
+            v-for="cat in categoryTabs"
+            :key="cat.value"
+            type="button"
+            class="category-chip"
+            :class="{ active: activeCategory === cat.value }"
+            @click="activeCategory = cat.value"
+          >
+            {{ cat.label }}
+          </button>
+        </div>
+
+        <!-- Clean Android Help Topic List -->
+        <section class="topic-list-wrap">
+          <div v-if="!filteredSections.length" class="empty-topics">
+            Topik "{{ searchQuery }}" tidak ditemukan. Coba kata kunci lain atau tanyakan ke Nova AI.
+          </div>
+
+          <div v-else class="topic-list">
+            <button
+              v-for="item in filteredSections"
+              :key="item.title"
+              type="button"
+              class="topic-row"
+              @click="openArticle(item)"
+            >
+              <span class="topic-copy">
+                <strong>{{ item.title }}</strong>
+                <small>{{ item.note }}</small>
+              </span>
+              <ion-icon :icon="chevronForwardOutline" class="topic-chevron" />
+            </button>
+          </div>
         </section>
 
-        <section v-for="group in guideGroups" :key="group.title" class="guide-category">
-          <h3>{{ group.title }}</h3>
-          <ion-accordion-group class="guide-group">
-            <ion-accordion v-for="section in group.items" :key="section.title" :value="section.title">
-              <ion-item slot="header" lines="none" class="guide-header">
-                <span class="guide-icon-wrap" :style="{ background: section.bg, color: section.color }" slot="start">
-                  <ion-icon :icon="section.icon" class="guide-icon" />
-                </span>
-                <ion-label>
-                  <h2>{{ section.title }}</h2>
-                  <p>{{ section.note }}</p>
-                </ion-label>
-              </ion-item>
-
-              <div slot="content" class="guide-content">
-                <ol>
-                  <li v-for="step in section.steps" :key="step">
-                    {{ step }}
-                  </li>
-                </ol>
-              </div>
-            </ion-accordion>
-          </ion-accordion-group>
-        </section>
-
-        <section class="info-card">
-          <h3>Untuk Atasan</h3>
-          <p>
-            Menu persetujuan pengajuan dan lembur hanya tampil bila Anda memiliki bawahan. Dari sana,
-            Anda dapat memproses cuti, PH, izin, dan sakit bawahan, lalu meneruskannya ke HRD.
-          </p>
+        <!-- Direct Escalation to Nova AI -->
+        <section class="help-footer-card">
+          <div class="help-footer-copy">
+            <strong>Masih butuh bantuan?</strong>
+            <p>Tanyakan langsung seputar saldo cuti, shift, atau SOP HRIS ke Nova AI.</p>
+          </div>
+          <button type="button" class="help-nova-btn" @click="router.push('/tabs/nova')">
+            <ion-icon :icon="chatbubbleEllipsesOutline" />
+            <span>Tanya Nova AI</span>
+          </button>
         </section>
       </main>
+
+      <!-- Clean Android Article Reading Sheet -->
+      <ion-modal :is-open="Boolean(selectedArticle)" class="article-modal" @didDismiss="selectedArticle = null">
+        <div v-if="selectedArticle" class="article-shell">
+          <header class="android-topbar">
+            <button type="button" class="android-topbar-back" aria-label="Tutup" @click="selectedArticle = null">
+              <ion-icon :icon="arrowBackOutline" />
+            </button>
+            <h1 class="android-topbar-title">{{ selectedArticle.title }}</h1>
+          </header>
+
+          <div class="article-body">
+            <span class="article-category-tag">{{ selectedArticle.group }}</span>
+            <p class="article-summary">{{ selectedArticle.note }}</p>
+
+            <div class="article-steps-card">
+              <h2>Langkah-langkah</h2>
+              <ol class="article-steps">
+                <li v-for="(step, idx) in selectedArticle.steps" :key="idx">
+                  <span class="step-num">{{ idx + 1 }}</span>
+                  <span class="step-text">{{ step }}</span>
+                </li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </ion-modal>
     </ion-content>
   </ion-page>
 </template>
 
 <script setup lang="ts">
+import { IonContent, IonIcon, IonModal, IonPage } from '@ionic/vue'
 import {
-  IonAccordion,
-  IonAccordionGroup,
-  IonContent,
-  IonIcon,
-  IonItem,
-  IonLabel,
-  IonPage,
-} from '@ionic/vue'
-import {
-  calendarClearOutline,
-  calendarOutline,
-  fingerPrintOutline,
-  flashlightOutline,
-  keyOutline,
-  layersOutline,
-  medkitOutline,
-  peopleOutline,
-  personCircleOutline,
-  shieldCheckmarkOutline,
-  timerOutline,
+  arrowBackOutline,
+  chatbubbleEllipsesOutline,
+  chevronForwardOutline,
+  searchOutline,
 } from 'ionicons/icons'
+import { computed, ref } from 'vue'
+import { useRouter } from 'vue-router'
 
-const sections = [
+interface GuideArticle {
+  title: string
+  group: string
+  note: string
+  steps: string[]
+}
+
+const router = useRouter()
+const searchQuery = ref('')
+const activeCategory = ref('all')
+const selectedArticle = ref<GuideArticle | null>(null)
+
+const categoryTabs = [
+  { value: 'all', label: 'Semua' },
+  { value: 'Kehadiran & Waktu', label: 'Kehadiran' },
+  { value: 'Cuti & Izin', label: 'Cuti & Izin' },
+  { value: 'Akun & Keamanan', label: 'Akun' },
+]
+
+const sections: GuideArticle[] = [
   {
-    title: 'Dashboard Karyawan',
-    icon: peopleOutline,
+    title: 'Dashboard & Absen Harian',
     group: 'Kehadiran & Waktu',
-    color: '#2563EB',
-    bg: '#EFF6FF',
-    note: 'Ringkasan status pribadi dan tim.',
+    note: 'Absen masuk/pulang dan pantau kalender kehadiran.',
     steps: [
-      'Kartu kehadiran menampilkan status harian, jam masuk, jam keluar, dan durasi kerja.',
-      'Dashboard juga menampilkan ringkasan saldo cuti dan Public Holiday.',
-      'Gunakan tombol profil untuk melihat data karyawan secara lengkap.',
-      'Ikon di bagian atas menampilkan tema terang atau gelap.',
+      'Kartu di bagian atas Beranda menampilkan shift hari ini, jam masuk, dan jam pulang.',
+      'Tekan tombol Absen Masuk / Absen Pulang di Beranda atau tombol kamera di tengah tab bawah.',
+      'Pastikan GPS aktif dan wajah terlihat jelas di dalam panduan kamera sebelum mengambil foto.',
+    ],
+  },
+  {
+    title: 'Riwayat Absensi Saya',
+    group: 'Kehadiran & Waktu',
+    note: 'Cek scan masuk, scan pulang, dan koreksi HRD.',
+    steps: [
+      'Buka tab Absensi di navigasi bawah untuk melihat riwayat 7 hari terakhir.',
+      'Gunakan filter cepat (7 hari, 30 hari, Bulan ini, atau Kustom) untuk mengganti periode.',
+      'Status harian ditampilkan dengan kode M (Hadir), A (Alpha), C (Cuti), I (Izin), S (Sakit), PH, atau EO.',
     ],
   },
   {
     title: 'Pengajuan Cuti',
-    icon: calendarClearOutline,
     group: 'Cuti & Izin',
-    color: '#16A34A',
-    bg: '#DCFCE7',
-    note: 'Maksimal 5 hari per pengajuan.',
+    note: 'Maksimal 5 hari dalam satu pengajuan.',
     steps: [
-      'Buka menu Pengajuan Cuti dan isi jenis, periode, serta alasan.',
-      'Pastikan tanggal yang dipilih tidak bentrok dengan cuti atau PH lain.',
-      'Atasan langsung menyetujui atau menolak pengajuan sebelum diteruskan ke HRD.',
+      'Buka menu Cuti lalu tekan tombol Ajukan Cuti.',
+      'Pilih jenis cuti, tanggal mulai, tanggal selesai, dan tuliskan alasan cuti.',
+      'Pastikan tanggal tidak bentrok dengan cuti atau PH lain. Pengajuan diteruskan ke atasan lalu HRD.',
     ],
   },
   {
-    title: 'Public Holiday',
-    icon: calendarOutline,
+    title: 'Public Holiday (PH)',
     group: 'Cuti & Izin',
-    color: '#F97316',
-    bg: '#FFEDD5',
-    note: 'PH dapat digunakan sesuai ketentuan perusahaan.',
+    note: 'Berlaku 3 bulan kalender hingga tanggal kedaluwarsa.',
     steps: [
-      'Pilih Public Holiday yang masih tersedia lalu tentukan tanggal pengambilan.',
-      'Pengajuan PH tidak boleh bentrok dengan jadwal cuti atau tanggal yang sudah terlewat.',
-      'Setelah disetujui atasan, pengajuan akan diverifikasi oleh HRD.',
+      'Buka menu PH lalu tekan tombol Ajukan Public Holiday.',
+      'Pilih hari libur yang masih tersedia dan tentukan tanggal pengambilan sebelum kedaluwarsa.',
+      'Setelah disetujui atasan langsung, pengajuan akan diverifikasi oleh HRD.',
     ],
   },
   {
-    title: 'Extra Off',
-    icon: shieldCheckmarkOutline,
+    title: 'Extra Off (EO)',
     group: 'Cuti & Izin',
-    color: '#0D9488',
-    bg: '#CCFBF1',
-    note: 'Pengganti hari libur yang bekerja.',
+    note: 'Pengganti hari libur yang bekerja dari periode payroll.',
     steps: [
-      'Buka menu Extra Off lalu pilih periode sumber hak Extra Off yang tersedia.',
-      'Tentukan tanggal pengambilan Extra Off sesuai kebutuhan dan jadwal kerja.',
-      'Pastikan tanggal tidak bentrok dengan cuti, izin, sakit, atau Public Holiday yang sudah diajukan.',
-      'Pengajuan yang disetujui akan tercatat sebagai EO pada kalender absensi.',
+      'Buka menu EO lalu tekan tombol Ajukan Extra Off.',
+      'Pilih periode sumber saldo EO yang masih tersedia dan tentukan tanggal pengambilan.',
+      'Pengajuan yang disetujui akan tercatat sebagai kode EO pada kalender absensi.',
     ],
   },
   {
-    title: 'Izin / Sakit',
-    icon: medkitOutline,
+    title: 'Izin & Sakit',
     group: 'Cuti & Izin',
-    color: '#EF4444',
-    bg: '#FEE2E2',
-    note: 'Surat sakit wajib diunggah untuk jenis Sakit.',
+    note: 'Surat dokter wajib dilampirkan untuk jenis Sakit.',
     steps: [
-      'Pilih Izin atau Sakit lalu isi tanggal pengajuan.',
-      'Untuk Izin, tuliskan alasan; untuk Sakit, unggah dokumen pendukung.',
-      'Atasan memeriksa pengajuan sebelum diteruskan ke HRD.',
+      'Buka menu Izin lalu tekan tombol Ajukan Izin / Sakit.',
+      'Pilih tab Izin (isi alasan) atau tab Sakit (unggah file PDF/gambar atau potret langsung surat dokter).',
+      'Pengajuan pending masih dapat dibatalkan selama belum diproses atasan.',
     ],
   },
   {
-    title: 'Absensi Saya',
-    icon: fingerPrintOutline,
+    title: 'Pengajuan Lembur Tim',
     group: 'Kehadiran & Waktu',
-    color: '#0F766E',
-    bg: '#CCFBF1',
-    note: 'Periksa scan masuk dan pulang secara berkala.',
-    steps: [
-      'Buka menu Absensi Saya, lalu tentukan tanggal awal dan tanggal akhir.',
-      'Jam masuk berasal dari scan pertama dan jam pulang berasal dari scan terakhir.',
-      'Status harian ditampilkan sebagai M, A, PH, C, I, S, atau L sesuai data absensi.',
-    ],
-  },
-  {
-    title: 'Pengajuan Lembur',
-    icon: timerOutline,
-    group: 'Kehadiran & Waktu',
-    color: '#7C3AED',
-    bg: '#F3E8FF',
     note: 'Khusus atasan yang memiliki bawahan langsung.',
     steps: [
-      'Menu Pengajuan Lembur muncul bila Anda terdaftar sebagai atasan langsung.',
-      'Pilih bawahan, lalu isi tanggal, jam mulai, jam selesai, dan alasan lembur.',
-      'Pengajuan yang belum diproses dapat dibatalkan dari riwayat.',
+      'Buka menu Lembur Tim lalu tekan tombol Ajukan Lembur.',
+      'Pilih satu atau lebih bawahan, tentukan tanggal, jam mulai, jam selesai (1-4 jam), dan alasan.',
+      'Pengajuan diteruskan ke HR untuk verifikasi.',
     ],
   },
   {
-    title: 'Jadwal Tim',
-    icon: layersOutline,
+    title: 'Jadwal & Kehadiran Tim',
     group: 'Kehadiran & Waktu',
-    color: '#4F46E5',
-    bg: '#EEF2FF',
-    note: 'Khusus karyawan pada level Supervisor.',
+    note: 'Pantau kehadiran harian dan shift bawahan.',
     steps: [
-      'Menu Jadwal Tim hanya tampil untuk Supervisor dan bawahan yang menjadi tanggung jawabnya.',
-      'Pilih periode jadwal lalu edit kode shift untuk tiap tanggal yang diperlukan.',
-      'Gunakan keterangan kode shift agar pagi, siang, libur, cuti, dan PH tidak tertukar.',
+      'Gunakan menu Tim Saya untuk memantau status kehadiran bawahan hari ini.',
+      'Gunakan menu Kehadiran Tim untuk melihat rekap kehadiran bawahan berdasarkan periode dan status.',
+      'Gunakan menu Jadwal Tim (Supervisor) untuk melihat dan mengatur shift bawahan.',
     ],
   },
   {
-    title: 'Sesi Login',
-    icon: flashlightOutline,
+    title: 'Sesi Login & Keamanan',
     group: 'Akun & Keamanan',
-    color: '#06B6D4',
-    bg: '#CFFAFE',
-    note: 'Berakhir otomatis setelah 30 menit tidak digunakan.',
+    note: 'Satu perangkat per akun untuk keamanan data.',
     steps: [
-      'Jika aplikasi tidak dipakai atau tidak dibuka selama 30 menit, Anda perlu login ulang.',
-      'Satu akun tidak bisa digunakan bersamaan di banyak perangkat.',
-      'Gunakan logout saat selesai memakai aplikasi.',
+      'Satu akun hanya dapat aktif pada satu perangkat dalam satu waktu.',
+      'Gunakan menu Keluar dari Akun di halaman Profil saat selesai menggunakan perangkat bersama.',
+      'Jika lupa password, gunakan menu Lupa Password di halaman Login untuk menerima OTP WhatsApp.',
     ],
   },
   {
-    title: 'Mengganti Foto Profil',
-    icon: personCircleOutline,
+    title: 'Ubah Foto Profil & Password',
     group: 'Akun & Keamanan',
-    color: '#64748B',
-    bg: '#F1F5F9',
-    note: 'Maksimal 1 kali dalam 30 hari.',
+    note: 'Atur foto formal, kontak, password, dan tema.',
     steps: [
-      'Buka profil, lalu gunakan bagian perbarui foto profil.',
-      'Pilih foto formal satu orang dengan wajah terlihat jelas dan format JPG, JPEG, atau PNG.',
-      'Pastikan preview sudah benar sebelum menyimpan foto.',
-    ],
-  },
-  {
-    title: 'Mengganti Password',
-    icon: keyOutline,
-    group: 'Akun & Keamanan',
-    color: '#D97706',
-    bg: '#FEF3C7',
-    note: 'Maksimal 1 kali dalam 30 hari.',
-    steps: [
-      'Buka menu ubah password dari halaman profil atau login.',
-      'Masukkan password saat ini, password baru, dan konfirmasi password baru.',
-      'Simpan perubahan lalu login kembali dengan password baru.',
-    ],
-  },
-  {
-    title: 'Lupa Password',
-    icon: shieldCheckmarkOutline,
-    group: 'Akun & Keamanan',
-    color: '#2563EB',
-    bg: '#DBEAFE',
-    note: 'OTP WhatsApp berlaku 2 menit.',
-    steps: [
-      'Pada halaman login, pilih menu lupa password dan masukkan NIK.',
-      'Kode OTP 6 digit dikirim ke nomor terdaftar dan harus diisi sebelum waktu habis.',
-      'Buat password baru yang aman, lalu login kembali.',
+      'Buka tab Profil di navigasi bawah.',
+      'Tekan ikon kamera pada avatar untuk memperbarui foto profil (maksimal 1 kali dalam 30 hari).',
+      'Gunakan menu Pengaturan Akun untuk mengubah password, email, nomor telepon, atau tema Terang/Gelap.',
     ],
   },
 ]
 
-const guideGroupOrder = ['Kehadiran & Waktu', 'Cuti & Izin', 'Akun & Keamanan']
-const guideGroups = guideGroupOrder
-  .map((title) => ({
-    title,
-    items: sections.filter((section) => section.group === title),
-  }))
-  .filter((group) => group.items.length > 0)
+const filteredSections = computed(() => {
+  const q = searchQuery.value.toLowerCase()
+  return sections.filter((item) => {
+    const matchCategory = activeCategory.value === 'all' || item.group === activeCategory.value
+    if (!matchCategory) return false
+    if (!q) return true
+    return (
+      item.title.toLowerCase().includes(q)
+      || item.note.toLowerCase().includes(q)
+      || item.group.toLowerCase().includes(q)
+      || item.steps.some((step) => step.toLowerCase().includes(q))
+    )
+  })
+})
+
+function openArticle(article: GuideArticle) {
+  selectedArticle.value = article
+}
 </script>
 
 <style scoped>
@@ -247,197 +258,270 @@ const guideGroups = guideGroupOrder
 }
 
 .guide-shell {
-  min-height: 100%;
-  padding: max(18px, env(safe-area-inset-top)) 14px 84px;
-  display: grid;
-  gap: 14px;
+  padding: 14px 16px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
-.hero-card,
-.info-card {
-  background: var(--hris-card-bg);
+.guide-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--hris-input-border);
+  background: var(--hris-surface);
+  color: var(--hris-text-muted);
+}
+
+.guide-search ion-icon {
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.guide-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--hris-text-dark);
+  font-size: 14px;
+  font-family: inherit;
+}
+
+.category-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.category-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.category-chip {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 8px;
   border: 1px solid var(--hris-border);
-  border-radius: 18px;
+  background: var(--hris-surface);
+  color: var(--hris-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
-.hero-card {
-  padding: 14px;
+.category-chip.active {
+  border-color: var(--ion-color-primary);
+  background: var(--hris-primary-soft);
+  color: var(--hris-primary-text);
 }
 
-.hero-eyebrow {
+.topic-list {
+  display: flex;
+  flex-direction: column;
+  background: var(--hris-surface);
+  border: 1px solid var(--hris-border);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--hris-shadow-sm);
+}
+
+.topic-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 12px 14px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.topic-row + .topic-row {
+  border-top: 1px solid var(--hris-border);
+}
+
+.topic-row:active {
+  background: var(--hris-surface-subtle);
+}
+
+.topic-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.topic-copy strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--hris-text-dark);
+  line-height: 1.3;
+}
+
+.topic-copy small {
+  font-size: 12px;
+  color: var(--hris-text-muted);
+  line-height: 1.35;
+}
+
+.topic-chevron {
+  font-size: 18px;
+  color: var(--hris-text-muted);
+  flex-shrink: 0;
+}
+
+.empty-topics {
+  padding: 24px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--hris-border);
+  background: var(--hris-surface);
+  color: var(--hris-text-muted);
+  font-size: 13px;
+  text-align: center;
+  line-height: 1.45;
+}
+
+.help-footer-card {
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--hris-border);
+  background: var(--hris-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.help-footer-copy strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--hris-text-dark);
+}
+
+.help-footer-copy p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--hris-text-secondary);
+}
+
+.help-nova-btn {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--hris-primary-soft-border);
+  border-radius: 10px;
+  background: var(--hris-primary-soft);
+  color: var(--hris-primary-text);
+  font-size: 14px;
+  font-weight: 600;
   display: inline-flex;
   align-items: center;
-  padding: 4px 8px;
-  border-radius: 999px;
-  background: var(--hris-soft-surface);
-  color: var(--ion-color-primary);
-  font-size: 10px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.8px;
-}
-
-.hero-card h2 {
-  margin: 9px 0 6px;
-  color: var(--hris-text-light);
-  font-size: 20px;
-  font-weight: 900;
-}
-
-.hero-card p,
-.info-card p {
-  margin: 0;
-  color: var(--hris-text-secondary);
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-.guide-category {
-  display: grid;
+  justify-content: center;
   gap: 8px;
+  cursor: pointer;
 }
 
-.guide-category h3 {
-  margin: 0 0 1px 5px;
+.help-nova-btn ion-icon {
+  font-size: 18px;
+}
+
+/* Article Reading Sheet */
+.article-modal {
+  --width: 100%;
+  --height: 100%;
+  --border-radius: 0;
+}
+
+.article-shell {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--hris-bg);
+}
+
+.article-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.article-category-tag {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--hris-primary-soft);
+  color: var(--hris-primary-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.article-summary {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
   color: var(--hris-text-secondary);
-  font-size: 11px;
-  font-weight: 900;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
 }
 
-.guide-group {
-  overflow: hidden;
+.article-steps-card {
+  padding: 16px;
+  border-radius: 12px;
   border: 1px solid var(--hris-border);
-  border-radius: 16px;
-  background: var(--hris-card-bg);
-  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.1);
+  background: var(--hris-surface);
 }
 
-.guide-group ion-accordion {
-  display: block;
-  background: transparent;
-  border-bottom: 1px solid var(--hris-border);
+.article-steps-card h2 {
+  margin: 0 0 14px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--hris-text-dark);
 }
 
-.guide-group ion-accordion:last-child {
-  border-bottom: 0;
+.article-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
-.guide-header {
-  --min-height: 66px;
-  --padding-start: 12px;
-  --padding-end: 12px;
-  --inner-padding-end: 0;
-  --background: transparent;
-  --color: var(--hris-text-dark);
-  --detail-icon-color: var(--hris-text-secondary);
-  --detail-icon-opacity: 1;
+.article-steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
 }
 
-.guide-icon-wrap {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
+.step-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--hris-primary-soft);
+  color: var(--hris-primary-text);
+  font-size: 12px;
+  font-weight: 700;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  margin-top: 1px;
 }
 
-.guide-icon {
-  font-size: 18px;
-}
-
-.guide-header h2 {
-  margin: 0;
-  color: var(--hris-text-dark);
+.step-text {
   font-size: 14px;
-  font-weight: 900;
-}
-
-.guide-header p {
-  margin: 2px 0 0;
-  color: var(--hris-text-secondary);
-  font-size: 12px;
-  font-weight: 650;
-  line-height: 1.2;
-}
-
-.guide-content {
-  padding: 0 14px 14px 62px;
-  background: var(--hris-card-bg);
-  color: var(--hris-text-secondary);
-}
-
-.guide-content ol {
-  margin: 0;
-  padding-top: 2px;
-  padding-left: 18px;
-  display: grid;
-  gap: 7px;
-}
-
-.guide-content li {
-  color: var(--hris-text-secondary);
-  font-size: 12px;
-  line-height: 1.45;
-}
-
-:root[data-theme="dark"] .guide-group {
-  background: #202734;
-  border-color: rgba(255, 255, 255, 0.1);
-  box-shadow: 0 14px 30px rgba(2, 6, 23, 0.28);
-}
-
-:root[data-theme="dark"] .guide-group ion-accordion {
-  border-bottom-color: rgba(255, 255, 255, 0.1);
-}
-
-:root[data-theme="dark"] .guide-header {
-  --color: #F8FAFC;
-  --detail-icon-color: rgba(226, 232, 240, 0.72);
-}
-
-:root[data-theme="dark"] .guide-header h2 {
-  color: #F8FAFC;
-}
-
-:root[data-theme="dark"] .guide-header p,
-:root[data-theme="dark"] .guide-content,
-:root[data-theme="dark"] .guide-content li {
-  color: #CBD5E1;
-}
-
-:root[data-theme="dark"] .guide-content {
-  background: #202734;
-}
-
-:root[data-theme="light"] .guide-category h3 {
-  color: #9CA3AF;
-}
-
-:root[data-theme="light"] .guide-group {
-  background: #FFFFFF;
-  border-color: rgba(30, 41, 59, 0.1);
-  box-shadow: 0 12px 26px rgba(15, 23, 42, 0.08);
-}
-
-:root[data-theme="light"] .guide-content {
-  background: #FFFFFF;
-}
-
-.info-card {
-  padding: 14px;
-  border-radius: 14px;
-  border: 1px solid var(--hris-border);
-  background: var(--hris-card-bg);
-}
-
-.info-card h3 {
-  margin: 0 0 8px;
+  line-height: 1.5;
   color: var(--hris-text-dark);
-  font-size: 14px;
-  font-weight: 800;
 }
 </style>

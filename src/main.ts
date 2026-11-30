@@ -38,7 +38,7 @@ import { authState } from './services/auth'
 import { registerForPushNotifications, setupPushNotifications } from './services/pushNotifications'
 
 const app = createApp(App)
-  .use(IonicVue, { mode: 'ios' })
+  .use(IonicVue, { mode: 'md' })
   .use(router);
 
 initTheme()
