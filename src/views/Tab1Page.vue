@@ -628,17 +628,59 @@ const weeklyStripDays = computed(() => {
     const record = attendanceRecordsByDate.value.get(day.date)
     const schedule = schedulesByDate.value.get(day.date)
     const isFuture = day.date > todayStr
-    const code = resolveCalendarCode(record, schedule, isFuture) || (day.scan_in ? 'M' : '-')
-    const status = resolveCalendarStatus(record, schedule, isFuture)
-    const tone = status === 'present'
-      ? 'success'
-      : status === 'warning' || status === 'leave'
-        ? 'warning'
-        : status === 'absent'
-          ? 'danger'
-          : status === 'permit' || status === 'schedule'
-            ? 'primary'
-            : 'neutral'
+    const isToday = day.date === todayStr
+    const rawStatus = (record?.status || day.status || '').toLowerCase()
+
+    let code = '-'
+    let tone: 'success' | 'warning' | 'danger' | 'primary' | 'neutral' = 'neutral'
+
+    if (rawStatus === 'public_holiday' || rawStatus === 'ph') {
+      code = 'PH'
+      tone = 'primary'
+    } else if (rawStatus === 'extra_off' || rawStatus === 'eo') {
+      code = 'EO'
+      tone = 'primary'
+    } else if (rawStatus === 'leave' || rawStatus === 'cuti') {
+      code = 'C'
+      tone = 'warning'
+    } else if (rawStatus === 'permission' || rawStatus === 'izin') {
+      code = 'I'
+      tone = 'primary'
+    } else if (rawStatus === 'sick' || rawStatus === 'sakit') {
+      code = 'S'
+      tone = 'primary'
+    } else if (rawStatus === 'holiday' || rawStatus === 'libur' || rawStatus === 'off') {
+      code = 'L'
+      tone = 'neutral'
+    } else if (isFuture) {
+      code = schedule?.schedule_code || '-'
+      tone = schedule?.schedule_code ? 'primary' : 'neutral'
+    } else if (
+      rawStatus === 'completed' ||
+      rawStatus === 'late_completed' ||
+      rawStatus === 'present' ||
+      record?.is_complete ||
+      (day.scan_in && day.scan_out)
+    ) {
+      code = 'M'
+      tone = 'success'
+    } else if (
+      rawStatus === 'incomplete' ||
+      rawStatus === 'checked_in' ||
+      rawStatus === 'in_progress' ||
+      record?.scan_in ||
+      day.scan_in ||
+      day.scan_out
+    ) {
+      code = 'M'
+      tone = 'warning'
+    } else if (isToday) {
+      code = '-'
+      tone = 'neutral'
+    } else {
+      code = 'A'
+      tone = 'danger'
+    }
 
     return {
       date: day.date,
@@ -646,7 +688,7 @@ const weeklyStripDays = computed(() => {
       dayNum,
       code,
       tone,
-      isToday: day.date === todayStr,
+      isToday,
     }
   })
 })
