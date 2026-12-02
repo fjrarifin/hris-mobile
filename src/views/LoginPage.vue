@@ -383,7 +383,7 @@ onMounted(() => {
   font-size: 20px;
   font-weight: 800;
   letter-spacing: -0.02em;
-  color: var(--hris-text, #0f172a);
+  color: var(--hris-text-dark, #0f172a);
 }
 
 .form-panel-head p {
@@ -407,7 +407,7 @@ onMounted(() => {
 .form-group label {
   font-size: 13px;
   font-weight: 700;
-  color: var(--hris-text, #0f172a);
+  color: var(--hris-text-dark, #0f172a);
 }
 
 .input-icon-wrap {
@@ -431,11 +431,17 @@ onMounted(() => {
   padding: 8px 12px;
   border-radius: 10px;
   font-size: 14px;
-  background: var(--hris-bg, #f8fafc);
-  border: 1px solid var(--hris-border, #cbd5e1);
-  color: var(--hris-text, #0f172a);
+  background: var(--hris-input-bg, #f8fafc);
+  border: 1px solid var(--hris-input-border, #cbd5e1);
+  color: var(--hris-text-dark, #0f172a);
+  caret-color: var(--hris-primary-text, #2563eb);
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.input-control::placeholder {
+  color: var(--hris-text-muted, #64748b);
+  opacity: 1;
 }
 
 .input-control.has-left-icon {
@@ -496,7 +502,7 @@ onMounted(() => {
   min-height: 40px;
   font-size: 13px;
   font-weight: 500;
-  color: var(--hris-text, #1e293b);
+  color: var(--hris-text-dark, #1e293b);
   cursor: pointer;
 }
 
@@ -514,7 +520,7 @@ onMounted(() => {
   padding: 0;
   font-size: 13px;
   font-weight: 700;
-  color: var(--hris-primary, #1d4ed8);
+  color: var(--hris-primary-text, #1d4ed8);
   cursor: pointer;
 }
 
@@ -573,7 +579,7 @@ onMounted(() => {
 .footer-help-link {
   font-size: 12px;
   font-weight: 700;
-  color: var(--hris-primary, #1d4ed8);
+  color: var(--hris-primary-text, #1d4ed8);
   text-decoration: none;
   background: transparent;
   border: 0;

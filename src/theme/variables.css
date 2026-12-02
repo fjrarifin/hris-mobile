@@ -36,6 +36,7 @@
   --hris-shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
 
   --hris-text-dark: #0F172A;
+  --hris-text: var(--hris-text-dark);
   --hris-text-light: #0F172A;
   --hris-text-secondary: #475569;
   --hris-text-muted: #64748B;
